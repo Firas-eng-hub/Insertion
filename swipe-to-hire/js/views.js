@@ -86,17 +86,21 @@
     }
 
     function welcome() {
+      const hosted = ["https:", "http:"].includes(location.protocol);
       return `
         <main class="welcome scene">
           <div class="hero-content">
             <p class="eyebrow hero-edition"><span></span>${t("Classroom edition")}</p>
             <h1 id="screen-title" tabindex="-1">Swipe <span class="headline-to">to</span><br><em>Hire<span>.</span></em></h1>
             <div class="hero-copy">
-              <p>${t(prefs.mode === 1 ? "One team. One vacancy." : "Two teams. One vacancy.")}</p>
-              <p>${t("Who makes the better recruitment decisions?")}</p>
+              <p>${t(hosted ? "Play from your phone." : prefs.mode === 1 ? "One team. One vacancy." : "Two teams. One vacancy.")}</p>
+              <p>${t(hosted ? "Make your own recruitment decisions and discover their consequences." : "Who makes the better recruitment decisions?")}</p>
             </div>
             <div class="hero-actions">
-              ${button("configure", "Start game", { style: "primary", glyph: "play" })}
+              ${hosted ? `<a class="btn btn-primary" href="host.html">${icon("monitor")}${t("Host a session")}</a>
+                <a class="btn btn-secondary" href="join.html">${icon("play")}${t("Join a session")}</a>
+                ${button("configure", "Shared-screen game", { style: "ghost" })}`
+                : button("configure", "Start game", { style: "primary", glyph: "play" })}
               ${game ? button("continue", "Continue session", { glyph: "restart" }) : ""}
             </div>
           </div>

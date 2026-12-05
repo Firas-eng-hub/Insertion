@@ -41,8 +41,9 @@ body::before {
 #announcer { inset: 0 auto auto 0; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
+a.btn { text-decoration: none; }
 button:disabled { cursor: default; opacity: .44; }
-button:focus-visible, input:focus-visible, select:focus-visible {
+a.btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 3px solid #e2d5ff;
   outline-offset: 3px;
 }

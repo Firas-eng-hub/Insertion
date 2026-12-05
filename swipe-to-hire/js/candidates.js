@@ -1,7 +1,7 @@
 "use strict";
 
 // Localized text is [English, French]. Evidence keys match the vacancy criteria.
-SwipeToHire.vacancies = {
+const vacancies = {
   frontend: {
     title: ["Junior front-end developer", "Développeur front-end junior"],
     company: "Atelier Nova",
@@ -127,7 +127,7 @@ SwipeToHire.vacancies = {
   },
 };
 
-SwipeToHire.validateVacancy = function (vacancy) {
+function validateVacancy(vacancy) {
   const isLocalized = (value) => Array.isArray(value) && value.length === 2
     && value.every((text) => typeof text === "string" && text.trim());
   if (!vacancy || !vacancy.company || ![vacancy.title, vacancy.description, vacancy.experience].every(isLocalized)
@@ -148,4 +148,10 @@ SwipeToHire.validateVacancy = function (vacancy) {
     if (!evidence.every((item) => typeof item?.shown === "boolean" && isLocalized(item.text))) return false;
     return candidate.expected === (evidence.every((item) => item.shown) ? "shortlist" : "pass");
   });
-};
+}
+
+if (typeof module === "object" && module.exports) {
+  module.exports = { vacancies, validateVacancy };
+} else {
+  Object.assign(SwipeToHire, { vacancies, validateVacancy });
+}

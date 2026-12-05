@@ -15,6 +15,10 @@ window.SwipeToHire = {
 };
 
 SwipeToHire.french = {
+  "Host a session": "Animer une partie", "Join a session": "Rejoindre une partie",
+  "Shared-screen game": "Jeu sur écran partagé",
+  "Play from your phone.": "Jouez sur votre téléphone.",
+  "Make your own recruitment decisions and discover their consequences.": "Prenez vos décisions de recrutement et découvrez leurs conséquences.",
   "How to play": "Règles du jeu", "Fullscreen": "Plein écran", "Exit fullscreen": "Quitter le plein écran",
   "Sound off": "Son coupé", "Sound on": "Son activé", "Settings": "Paramètres",
   "Classroom edition": "Édition classe", "Two teams. One vacancy.": "Deux équipes. Un poste.",

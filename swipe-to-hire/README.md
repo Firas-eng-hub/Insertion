@@ -1,8 +1,17 @@
 # Swipe to Hire
 
-A 2–3 minute classroom game about recruitment decisions. One presenter runs the game on a projected screen. The class compares fictional dossiers with the requirements of a junior front-end role.
+A classroom game about recruitment decisions. The class compares fictional dossiers with the requirements of a junior front-end role.
 
-## Run the game
+## Host an online session
+
+1. Open the [presenter dashboard](https://swipe-to-hire-sage.vercel.app/host.html) and create a room. Choose three profiles for a short classroom slot.
+2. Project the QR code. Select it to enlarge it. Players can also use the [join page](https://swipe-to-hire-sage.vercel.app/join.html) with the six-character code.
+3. Each player reads the dossiers, swipes or taps their own choices, then submits to reveal their score and consequences. Nicknames are optional.
+4. Watch the dashboard for joined and finished players, scores and class decisions. It refreshes while the tab is visible. End the room when everyone has submitted.
+
+Reopen the dashboard on the browser that created the room. A session is open for up to 24 hours and accepts up to 80 players. Keep the browser's cookies for admin access. Players can resume a draft from the same browser. Online play requires a connection.
+
+## Run the shared-screen game offline
 
 1. Open `index.html` directly in a modern browser. Keep `assets/`, `css/` and `js/` alongside it if you move the game.
 2. Go fullscreen with **F** or the fullscreen button. Select **Lancer le jeu** or **Start game**.
@@ -46,15 +55,17 @@ Use `shown: false` when the dossier leaves a criterion unverified. List the evid
 
 ## Vercel
 
-Import the Insertion GitHub repository and keep the project root at the repository root. The checked-in [vercel.json](../vercel.json) serves `swipe-to-hire/` as the static output with install and build commands disabled. [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json)
+Import the Insertion GitHub repository and keep the project root at the repository root. [vercel.json](../vercel.json) serves `swipe-to-hire/` as static output and deploys the [room function](../api/room.mjs). Connect a private Vercel Blob store to supply its server-side `BLOB_READ_WRITE_TOKEN`. The function scores final submissions and keeps the room data in the private store. Opening the shared-screen game locally still requires only a browser. [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json) · [Vercel Blob private storage](https://vercel.com/docs/vercel-blob/private-storage)
 
 ## Tests performed
+
+`npm test` checks room authorization, concurrent joins, server scoring, duplicate submissions and closing a room.
 
 Ran the game in Chrome with networking disabled, using the local `file://` entry point. Checked both game modes, all three two-team vote patterns, repeated reveal, wins and ties, score correction, timer controls and expiration, refresh during voting and reveal, corrupted and unavailable storage, keyboard navigation, touch gestures, and reduced motion. Checked fullscreen, all five rounds in French at 1366 × 768, gameplay at 1920 × 1080, and a one-team touch layout at 390 × 844. Simulated a tab switch to verify that the timer pauses and the session remains intact.
 
 ## Known limitations
 
-A session belongs to this browser and origin. Hosted and offline copies each have their own session. Private browsing or local-file storage restrictions can prevent saving. Very narrow screens can scroll so the evidence remains readable. The presenter records all votes on the shared device.
+Offline progress belongs to the browser and file location. Browser storage restrictions can prevent saving device progress. Very narrow screens can scroll so the evidence remains readable.
 
 ## Artwork
 
