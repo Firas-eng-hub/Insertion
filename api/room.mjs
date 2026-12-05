@@ -1,15 +1,25 @@
-import { get, put, BlobPreconditionFailedError } from "@vercel/blob";
+import { get, head, put, BlobNotFoundError, BlobPreconditionFailedError } from "@vercel/blob";
 import QRCode from "qrcode";
 import { createRoomHandler } from "../lib/rooms.mjs";
 
 const path = (code) => "rooms/v1/" + code + ".json";
 
 const storage = {
-  async read(code) {
+  async read(code, forWrite) {
+    let version;
+    if (forWrite) {
+      // Blob metadata supplies the upload validator independently of HTTP content encoding.
+      try { version = (await head(path(code))).etag; }
+      catch (error) {
+        if (error instanceof BlobNotFoundError) return null;
+        throw error;
+      }
+      if (!version) throw new Error("Room write validator is missing");
+    }
     const blob = await get(path(code), { access: "private", useCache: false });
     if (!blob) return null;
     const room = await new Response(blob.stream).json();
-    return { room, version: blob.blob.etag };
+    return { room, version };
   },
   async write(code, room, version) {
     try {

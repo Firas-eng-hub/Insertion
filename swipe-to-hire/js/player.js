@@ -11,7 +11,7 @@
   let error = "";
   let player = null;
   let draft = null;
-  let roomAccess = C.validCode(code) ? C.storage.get("player." + code) : null;
+  const roomAccess = C.validCode(code) ? C.storage.get("player." + code) : null;
 
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const isChoice = (value) => value === "shortlist" || value === "pass";
@@ -161,14 +161,13 @@
 
   async function join(form) {
     const fields = new FormData(form);
-    const codeInput = C.roomCode(fields.get("code") ?? requestedCode);
+    code = C.roomCode(fields.get("code") ?? requestedCode);
     name = fields.get("nickname") ?? "";
-    if (!C.validCode(codeInput)) {
+    if (!C.validCode(code)) {
       error = "invalid_code";
       render();
       return;
     }
-    code = codeInput;
     draft = savedDraft(C.storage.get("player." + code));
     persist();
     error = "";
