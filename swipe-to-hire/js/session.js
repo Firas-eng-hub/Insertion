@@ -42,14 +42,18 @@ window.Classroom = (() => {
     storage.set("language", language);
   }
 
-  async function api(action, code, { data, ticket, retries = 0 } = {}) {
+  async function api(action, code, { data, ticket, retries = 0, endpoint = "/api/room", restore = false } = {}) {
     const header = {};
     if (data !== undefined) header["Content-Type"] = "application/json";
     if (ticket) header.Authorization = "Bearer " + ticket;
     for (let attempt = 0; ; attempt++) {
       let failure = "network";
       try {
-        const response = await fetch(apiURL(action, code), {
+        const url = new URL(endpoint, location.origin);
+        url.searchParams.set("action", action);
+        if (code) url.searchParams.set("code", code);
+        if (restore) url.searchParams.set("restore", "1");
+        const response = await fetch(url, {
           method: data === undefined ? "GET" : "POST", headers: header,
           cache: "no-store", body: data === undefined ? undefined : JSON.stringify(data),
           signal: AbortSignal.timeout?.(18000),

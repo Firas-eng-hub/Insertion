@@ -2,7 +2,16 @@
 
 A classroom game about recruitment decisions. The class compares fictional dossiers with the requirements of a junior front-end role.
 
-## Host an online session
+## Host a synchronized classroom session
+
+1. Open the [projector dashboard](https://swipe-to-hire-sage.vercel.app/live-host.html) and create a room.
+2. Project the QR code, wait for the class to join, then start round one. The dashboard shows the countdown and the number of votes received. Keep it open on the projector so it can trigger reveals.
+3. When everyone has voted or time runs out, the projector reveals the split and the deciding evidence. Press **N** or select **Next round** when you are ready. Students who join after a vote opens can play starting with the next round.
+4. In the fourth round each player awards a single interview slot. Show the leaderboard when the discussion is over. The projector displays up to three nicknames, and each player sees their own score.
+
+Admin access stays with the browser that created the room. Players join by scanning the QR code or entering the code on the [live join page](https://swipe-to-hire-sage.vercel.app/live-join.html).
+
+## Host a self-paced online session
 
 1. Open the [presenter dashboard](https://swipe-to-hire-sage.vercel.app/host.html) and create a room. Choose three profiles for a short classroom slot.
 2. Project the QR code. Select it to enlarge it. Players can also use the [join page](https://swipe-to-hire-sage.vercel.app/join.html) with the six-character code.
@@ -55,11 +64,11 @@ Use `shown: false` when the dossier leaves a criterion unverified. List the evid
 
 ## Vercel
 
-Import the Insertion GitHub repository and keep the project root at the repository root. [vercel.json](../vercel.json) serves `swipe-to-hire/` as static output and deploys the [room function](../api/room.mjs). Connect a private Vercel Blob store to supply its server-side `BLOB_READ_WRITE_TOKEN`. The function scores final submissions and keeps the room data in the private store. Opening the shared-screen game locally still requires only a browser. [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json) · [Vercel Blob private storage](https://vercel.com/docs/vercel-blob/private-storage)
+Import the Insertion GitHub repository and keep the project root at the repository root. [vercel.json](../vercel.json) serves the static pages and deploys the [synchronized](../api/live.mjs) and [self-paced](../api/room.mjs) functions. Connect a private Vercel Blob store to supply its server-side `BLOB_READ_WRITE_TOKEN`. Opening the shared-screen game locally still requires only a browser. [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json) · [Vercel Blob private storage](https://vercel.com/docs/vercel-blob/private-storage)
 
 ## Tests performed
 
-`npm test` checks room authorization, concurrent joins, server scoring, duplicate submissions and closing a room.
+`npm test` checks room authorization, concurrent joins, vote locking, timeouts, next-round admission for late players, and a four-round game with 30 simulated players.
 
 Ran the game in Chrome with networking disabled, using the local `file://` entry point. Checked both game modes, all three two-team vote patterns, repeated reveal, wins and ties, score correction, timer controls and expiration, refresh during voting and reveal, corrupted and unavailable storage, keyboard navigation, touch gestures, and reduced motion. Checked fullscreen, all five rounds in French at 1366 × 768, gameplay at 1920 × 1080, and a one-team touch layout at 390 × 844. Simulated a tab switch to verify that the timer pauses and the session remains intact.
 

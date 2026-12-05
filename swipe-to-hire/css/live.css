@@ -1,0 +1,95 @@
+.live-projector { max-width: 1360px; display: grid; align-content: start; padding-top: 1rem; }
+.live-tools { display: flex; justify-content: flex-end; }
+.live-tools .btn { min-height: 34px; }
+.live-projector h1 { font-size: clamp(2.65rem, 5.55vw, 5.6rem); letter-spacing: -.055em; }
+.live-lobby { display: grid; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 4vw, 4rem); }
+.live-lobby-main { display: grid; gap: .85rem; }
+.live-invite { display: grid; gap: .8rem; justify-items: center; text-align: center; padding: 1.2rem; }
+.live-invite .invite-code { font-size: clamp(1.4rem, 3.2vw, 2.3rem); }
+[data-copy-status]:empty { display: none; }
+[data-copy-status] { overflow-wrap: anywhere; }
+.live-invite-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .7rem; }
+.live-qr-dialog .dialog-content { display: grid; gap: .65rem; place-items: center; }
+.live-qr-dialog img { width: min(100%, 60vh, 410px); height: auto; border-radius: 12px; background: #fff; }
+.live-mission { padding: 1rem; }
+.live-mission h2 { font-size: clamp(1.14rem, 2.25vw, 2rem); margin-block: .42rem; }
+.live-mission ul { margin-block: .5rem 0; padding-left: 1.25rem; line-height: 1.45; color: var(--muted); }
+.live-mission li + li { margin-top: .3rem; }
+.live-action { display: flex; justify-content: space-between; align-items: center; gap: .65rem; flex-wrap: wrap; }
+.live-joined { font-size: clamp(1.1rem, 2vw, 1.4rem); color: var(--primary); font-weight: 720; }
+.live-action .btn { min-height: 52px; }
+
+.live-voting, .live-reveal { display: grid; gap: clamp(.65rem, 2.3vh, 1.3rem); }
+.live-stage-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+.live-stage-head h1 { margin-top: .3rem; }
+.live-clock {
+  font: 750 clamp(2rem, 8vw, 6rem)/.92 ui-monospace, Consolas, monospace;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.08em;
+  white-space: nowrap;
+  padding-bottom: .18rem;
+}
+.clock-urgent { color: var(--red); }
+.live-prompt { color: var(--muted); font-size: clamp(1rem, 2vw, 1.5rem); max-width: 68ch; }
+.live-dossiers { position: relative; display: grid; gap: .65rem; min-width: 0; }
+.two-dossiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.live-dossier { position: relative; padding: clamp(.9rem, 2.4vw, 1.8rem); border-color: #c2abff45; min-width: 0; }
+.live-dossier h2 { font-size: clamp(1.35rem, 3.1vw, 3.1rem); margin-bottom: .55rem; }
+.live-dossier p { color: var(--muted); font-size: clamp(1rem, 2vw, 1.45rem); }
+.live-vote-meter { display: grid; gap: .55rem; margin-top: .3rem; color: var(--primary); font-size: clamp(1.2rem, 2.75vw, 2.25rem); font-weight: 790; }
+.live-vote-meter progress { appearance: none; width: 100%; height: 12px; border: 0; border-radius: 7px; overflow: hidden; background: #242035; color: var(--primary); }
+.live-vote-meter progress::-webkit-progress-bar { background: #242035; }
+.live-vote-meter progress::-webkit-progress-value { background: var(--primary); transition: width .2s ease; }
+.live-vote-meter progress::-moz-progress-bar { background: var(--primary); }
+
+.live-reveal-head { display: grid; gap: .6rem; }
+.live-reveal-head h1 { line-height: .97; color: var(--primary); animation: appear .4s var(--spring) both; }
+.live-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.live-bar { padding: .85rem 1.2rem; display: grid; gap: .4rem; }
+.tone-pass { --decision: var(--red); }
+.tone-shortlist { --decision: var(--green); }
+.live-bar > span { font-weight: 700; font-size: clamp(1rem, 1.65vw, 1.32rem); }
+.live-bar strong { color: var(--decision); font-size: clamp(1.8rem, 4.5vw, 3.8rem); line-height: 1; }
+.live-bar small { color: var(--muted); font-size: .5em; }
+.split-track { display: flex; background: #28243c; border-radius: 5px; height: 9px; overflow: hidden; }
+.split-track span { background: var(--decision); border-radius: inherit; }
+.live-missing { margin-top: .18rem; }
+.live-podium { list-style: none; display: grid; padding: 0; margin: 0; gap: .65rem; }
+.live-place { display: flex; gap: 1rem; align-items: center; padding: .8rem 1.15rem; min-width: 0; }
+.place-number { font-size: clamp(1.55rem, 4.3vw, 3.65rem); font-weight: 820; color: var(--primary); }
+.live-place > div { min-width: 0; overflow-wrap: anywhere; }
+.live-place strong { font-size: clamp(1.15rem, 2.8vw, 2.15rem); line-height: 1.1; }
+.live-place p { color: var(--muted); }
+
+.live-phone { max-width: 670px; overflow-x: clip; padding-block: 1.25rem 2rem; }
+.live-phone h1 { font-size: clamp(1.65rem, 7vw, 3rem); }
+.live-phone-wait, .live-round-phone, .live-phone-result { display: grid; gap: .7rem; }
+.live-phone-wait > p:not(.eyebrow), .live-phone-result > p:not(.eyebrow) { color: var(--muted); }
+.live-phone-clock { display: flex; justify-content: space-between; align-items: end; gap: .55rem; }
+.live-phone-clock h1 { margin-top: .15rem; }
+.live-phone-clock .live-clock { font-size: clamp(1.5rem, 6.5vw, 3rem); }
+.live-phone .live-dossier { padding: .85rem; }
+.live-phone .live-dossier h2 { font-size: clamp(1.23rem, 5.25vw, 2rem); margin-bottom: .38rem; }
+.live-phone .live-dossier p { font-size: 1.01rem; }
+.live-phone .profile-evidence { padding-top: .42rem; margin-top: .55rem; }
+.live-phone .profile-evidence ul { font-size: .96rem; }
+.live-phone-actions { position: sticky; bottom: max(.35rem, env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; z-index: 1; padding: .35rem 0; background: var(--background); }
+.live-phone-actions .btn { min-height: 52px; padding-inline: .35rem; overflow-wrap: anywhere; }
+.live-lock { padding: .65rem .85rem; color: var(--green); font-weight: 680; }
+.live-phone-result { padding: 1.2rem; }
+.live-phone-result h1, .live-phone-score { color: var(--primary); }
+.live-phone-result a.btn { justify-self: start; }
+.live-phone-stamps { display: flex; flex-wrap: wrap; gap: .4rem; }
+.live-phone-score { font-size: clamp(1.55rem, 7vw, 2rem); }
+.live-error { overflow-wrap: anywhere; }
+
+@media (max-width: 680px) {
+  .live-lobby, .two-dossiers { grid-template-columns: 1fr; }
+  .live-invite { order: 1; }
+  .live-stage-head { align-items: start; }
+}
+@media (max-height: 800px) and (min-width: 900px) {
+  .live-projector h1 { font-size: clamp(2.65rem, 5vw, 4.8rem); }
+  .live-voting, .live-reveal { gap: .8rem; }
+}

@@ -97,8 +97,8 @@
               <p>${t(hosted ? "Make your own recruitment decisions and discover their consequences." : "Who makes the better recruitment decisions?")}</p>
             </div>
             <div class="hero-actions">
-              ${hosted ? `<a class="btn btn-primary" href="host.html">${icon("monitor")}${t("Host a session")}</a>
-                <a class="btn btn-secondary" href="join.html">${icon("play")}${t("Join a session")}</a>
+              ${hosted ? `<a class="btn btn-primary" href="live-host.html">${icon("monitor")}${t("Host a session")}</a>
+                <a class="btn btn-secondary" href="live-join.html">${icon("play")}${t("Join a session")}</a>
                 ${button("configure", "Shared-screen game", { style: "ghost" })}`
                 : button("configure", "Start game", { style: "primary", glyph: "play" })}
               ${game ? button("continue", "Continue session", { glyph: "restart" }) : ""}

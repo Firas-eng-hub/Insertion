@@ -1,42 +1,15 @@
-import { get, head, put, BlobNotFoundError, BlobPreconditionFailedError } from "@vercel/blob";
 import QRCode from "qrcode";
+import { blobJSON } from "../lib/blob-json.mjs";
 import { createRoomHandler } from "../lib/rooms.mjs";
 
 const path = (code) => "rooms/v1/" + code + ".json";
 
 const storage = {
   async read(code, forWrite) {
-    let version;
-    if (forWrite) {
-      // Blob metadata supplies the upload validator independently of HTTP content encoding.
-      try { version = (await head(path(code))).etag; }
-      catch (error) {
-        if (error instanceof BlobNotFoundError) return null;
-        throw error;
-      }
-      if (!version) throw new Error("Room write validator is missing");
-    }
-    const blob = await get(path(code), { access: "private", useCache: false });
-    if (!blob) return null;
-    const room = await new Response(blob.stream).json();
-    return { room, version };
+    const snapshot = await blobJSON.read(path(code), forWrite);
+    return snapshot && { room: snapshot.data, version: snapshot.version };
   },
-  async write(code, room, version) {
-    try {
-      await put(path(code), JSON.stringify(room), {
-        access: "private",
-        contentType: "application/json",
-        addRandomSuffix: false,
-        allowOverwrite: version !== null,
-        ...(version ? { ifMatch: version } : {}),
-      });
-      return true;
-    } catch (error) {
-      if (error instanceof BlobPreconditionFailedError) return false;
-      if (version === null && await this.read(code)) return false;
-      throw error;
-    }
-  },
+  write: (code, room, version) => blobJSON.write(path(code), room, version),
 };
 
 const handle = createRoomHandler({
