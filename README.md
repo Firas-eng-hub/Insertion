@@ -1,0 +1,76 @@
+# 💼 Get Hired: a time-machine job hunt
+
+A 5–7 minute classroom game. Each student plays a job candidate on their own phone and goes
+through **3 eras × 3 stages** (1985 → today → 2040; before, during and after the interview).
+That makes 9 decisions with a 20-second timer each. At the end every student gets **HIRED**,
+**WAITLISTED** or **REJECTED**, and a live leaderboard on the projector shows the whole class.
+
+| Path     | Who        | What                                                         |
+|----------|------------|--------------------------------------------------------------|
+| `/`      | Phones     | Join → era intros → 9 scenarios with feedback → result card  |
+| `/board` | Projector  | QR code, live top 10, 🟢🟡🔴 counters, "just got HIRED" toasts |
+
+## Files
+
+```
+index.html      game (HTML + CSS + vanilla JS; scenarios are the ERAS array at the top of the script)
+board.html      projector leaderboard with the QR code
+api/score.js    Vercel serverless function (Upstash Redis over REST, no npm dependencies)
+scripts/dev.mjs local preview server (no Vercel needed)
+vercel.json     clean URLs (/board) and no-cache API
+```
+
+## Scoring
+
+Best answer +10, OK +5, bad or timer runs out 0. 75–90 🟢 HIRED, 50–74 🟡 WAITLISTED, 0–49 🔴 REJECTED.
+Ties go to the faster total time. The result is always recomputed on the server.
+
+Fair play: the answer order is shuffled for every student, there is a 20 s timer, and only the
+**first attempt** counts. That is enforced in the browser (localStorage) and on the server (`HSETNX`
+on the player id). Replays work, they just don't touch the board.
+
+## API
+
+- `GET /api/score` returns `{ players, counts, total }`, sorted by score then time
+- `POST /api/score` with `{ id, name, avatar, score, timeMs }` saves the first attempt
+- `POST /api/score?reset=KEY` clears the board (KEY must equal `RESET_KEY`)
+
+## Deploy on Vercel
+
+1. Push this repo to GitHub, then in Vercel choose **Add New → Project** and import it (no build settings needed).
+2. **Storage → Marketplace → Upstash (Redis)**: create a free database and connect it to the project.
+   This sets `KV_REST_API_URL` / `KV_REST_API_TOKEN` automatically (`UPSTASH_REDIS_REST_*` also works).
+3. **Settings → Environment Variables**: add `RESET_KEY` (any secret word).
+4. Redeploy. Open `https://<your-app>.vercel.app/board` and the QR code points at your deployment.
+
+Without the Redis variables, the API falls back to in-memory storage. That is fine locally, but on
+Vercel scores would get lost between function instances.
+
+## Run locally
+
+```bash
+RESET_KEY=test npm run dev
+```
+
+Then open http://localhost:3000 (game) and http://localhost:3000/board (board). To try it on a
+phone, use your computer's LAN IP instead of localhost.
+
+## In class
+
+1. Before class: open `/board`, click **Reset board** (bottom right) and enter your `RESET_KEY`.
+2. End of the presentation: put `/board` on the projector so everyone can scan the QR code.
+3. About 5 minutes of play while the board fills up live.
+4. Announce the top 3, then link back to the slides: **Past** = preparation and formality,
+   **Present** = test your setup and keep going, **Future** = AI as a coach, not a replacement.
+
+## Design notes
+
+- Each era is its own world: sepia newspaper and typewriter (1985), a clean app look (today), neon
+  glass with a moving grid (2040). Fonts: Special Elite, Courier Prime, Inter, Orbitron, Space Grotesk.
+- Animations use GSAP (+ TextPlugin, Flip) and canvas-confetti from jsDelivr, and only animate
+  transform and opacity. `prefers-reduced-motion` switches everything to simple fades.
+- Sounds are synthesised with the Web Audio API, so there are no audio files. They start after the
+  first tap and there is a mute toggle.
+- Extras included: avatar picker with outfits per era (👔 → 🎧 → 🥽), a "🔥 On fire!" streak every
+  3 best answers in a row, a "Master of the Past/Present/Future" badge, haptics, and a
+  screenshot-ready result card that shows your rank.
