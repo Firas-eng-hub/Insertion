@@ -103,13 +103,13 @@ export function newPlayer({ id, name, avatar }) {
   return {
     id, name: cleanName(name), avatar: AVATARS.includes(avatar) ? avatar : LEGACY_AVATARS[avatar] || 'a1',
     score: 0, step: 0, timeMs: 0, streak: 0, best: 0, last: null,
-    done: false, result: null, joinedAt: Date.now(), at: null, words: [],
+    done: false, result: null, joinedAt: Date.now(), at: null, words: [], squeeze: 0,
   };
 }
 
 // Public view: no internal fields beyond what the screens need.
-export const publicPlayer = ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt, words, bonus }) =>
-  ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt, words: words || [], bonus: bonus || [] });
+export const publicPlayer = ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt, words, bonus, squeeze }) =>
+  ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt, words: words || [], bonus: bonus || [], squeeze: squeeze || 0 });
 
 export function counts(players) {
   const c = { HIRED: 0, WAITLISTED: 0, REJECTED: 0 };

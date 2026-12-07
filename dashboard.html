@@ -88,6 +88,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .db-warn{position:fixed;left:520px;top:14px;z-index:60;display:none;align-items:center;gap:14px;background:#FF4D4D;color:#fff;border:4px solid #111;border-radius:16px;box-shadow:6px 6px 0 #111;padding:12px 26px;font-weight:900;font-size:22px;max-width:1160px}
 .db-warn b{font-family:'Bowlby One';font-weight:400;font-size:26px;white-space:nowrap}
 .db-warn.on{display:flex}
+.seat .sq{position:absolute;z-index:2;left:6px;top:6px;display:none;align-items:center;gap:3px;background:#FF6B6B;color:#fff;border:2.5px solid #111;border-radius:99px;
+  font-family:'Bowlby One';font-size:13px;line-height:1;padding:3px 7px 3px 4px}
+.seat .sq.on{display:flex}
+.seat .sq i{width:11px;height:11px;border-radius:50%;background:#FFD84D;border:2px solid #111;display:inline-block}
+.seats.compact .seat .sq{font-size:11px;top:4px;left:4px}
+.sq-tip{position:absolute;left:34px;bottom:12px;text-align:left;font-weight:900;font-size:20px;color:#555}
+.nerv{position:absolute;left:1430px;top:560px;z-index:5;rotate:4deg;display:none;align-items:center;gap:12px;background:#FF6B6B;color:#fff;border:4px solid #111;border-radius:18px;box-shadow:6px 6px 0 #111;padding:8px 18px 8px 10px;max-width:440px}
+.nerv.on{display:flex}
+.nerv .nb{width:58px;height:58px;flex:none}
+.nerv b{display:block;font-family:'Bowlby One';font-size:18px;color:#FFD84D;text-shadow:2px 2px 0 #111}
+.nerv span{display:block;font-weight:900;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px}
 .more{grid-column:span 7;text-align:center;font-weight:900;font-size:26px}
 .empty{position:absolute;left:0;right:0;top:200px;text-align:center;font-weight:800;font-size:38px;color:#666}
 .empty .cr{display:block;font-size:90px;animation:hop 1s ease-in-out infinite}
@@ -296,12 +307,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="qr-url" id="url"></div>
       <div class="qr-note">No app. No account. Just your phone.</div>
     </div>
-    <div class="open-banner" id="openBanner"><i data-icon="gamepad"></i> Free-play mode: phones start right away. Open the waiting room to start everyone together.</div>
+    <div class="open-banner" id="openBanner"></div>
     <div class="card room">
       <div class="room-head"><h2><i data-icon="chair"></i> THE WAITING ROOM</h2><div class="count"><b id="roomCount">0</b> <span id="roomCountL">candidates</span></div></div>
       <div class="seats" id="seats"></div>
+      <div class="sq-tip">Waiting? Squeeze the stress ball on your phone!</div>
       <div class="empty" id="empty"><span class="cr"><i data-icon="bug"></i></span>Nobody here yet… *crickets*</div>
     </div>
+    <div class="nerv" id="nerv"><svg class="nb" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#FFD84D" stroke="#111" stroke-width="6"/><path d="M33 40l8 6M41 40l-8 6M59 40l8 6M67 40l-8 6" stroke="#111" stroke-width="5" stroke-linecap="round"/><path d="M32 66q6-7 12 0t12 0 12 0" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>
+      <div><b>MOST NERVOUS</b><span id="nervTxt"></span></div></div>
     <div class="card xw-tease"><div class="xw-mini" id="xwTease"></div><div><b>MYSTERY CLASS CROSSWORD</b><span>9 hidden words and 1 mystery word. Crack them on your phones to fill it in live on this screen!</span></div></div>
     <div class="lobby-cta">
       <button class="big-btn" id="startBtn"><i data-icon="rocket"></i> START THE JOB HUNT</button>
@@ -497,8 +511,8 @@ async function host(action, extra){
   const d = await r.json(); await poll(true); return d;
 }
 $('#startBtn').onclick = async () => {
-  if (data.state.phase === 'lobby') { if (await host('start')) Sound.play('go'); }
-  else await host('lobby');
+  if (data.state.phase !== 'lobby' && !(await host('lobby'))) return;   // fresh round (keeps the phones already waiting)
+  if (await host('start')) Sound.play('go');
 };
 $('#endBtn').onclick = () => host('end');
 $('#newBtn').onclick = () => { if (confirm('Start a new game? This clears the current ranking.')) host('lobby'); };
@@ -512,7 +526,7 @@ function stamp(sel, rot){
 /* ---------- views ---------- */
 let data = { state:{ phase:'open' }, players:[], counts:{}, total:0 }, view = '', round = '';
 const PHASE_VIEW = { open:'lobby', lobby:'lobby', playing:'race', ended:'podium' };
-const PHASE_TEXT = { open:Icons.svg('gamepad') + ' FREE PLAY', lobby:Icons.svg('chair') + ' THE WAITING ROOM', playing:'LIVE · THE CAREER LADDER ' + Icons.svg('ladder'), ended:Icons.svg('trophy') + ' THE BIG REVEAL' };
+const PHASE_TEXT = { open:Icons.svg('chair') + ' THE WAITING ROOM', lobby:Icons.svg('chair') + ' THE WAITING ROOM', playing:'LIVE · THE CAREER LADDER ' + Icons.svg('ladder'), ended:Icons.svg('trophy') + ' THE BIG REVEAL' };
 
 function setView(v){
   if (v === view) return;
@@ -529,12 +543,10 @@ const seatEls = new Map();
 const box0 = () => $('#seats');
 function renderLobby(){
   const ps = [...data.players].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-  const open = data.state.phase === 'open';
-  $('#openBanner').style.display = open ? 'block' : 'none';
-  const label = open ? 'open' : 'start'; if ($('#startBtn').dataset.l !== label) { $('#startBtn').dataset.l = label; $('#startBtn').innerHTML = open ? Icons.svg('door') + ' OPEN THE WAITING ROOM' : Icons.svg('rocket') + ' START THE JOB HUNT'; }
-  $('#startBtn').classList.toggle('blue', open);
-  $('#startBtn').disabled = !open && ps.length === 0;
-  $('#ctaNote').textContent = open ? 'Phones will wait on a "You\'re in!" screen until you press Start.' : ps.length ? 'Every phone starts the moment you press it.' : 'Waiting for at least one candidate…';
+  // Phones always wait in the waiting room; the game only begins when the host presses Start.
+  $('#openBanner').style.display = 'none';
+  $('#startBtn').disabled = ps.length === 0;
+  $('#ctaNote').textContent = ps.length ? 'Every phone starts the moment you press it.' : 'Waiting for at least one candidate…';
   const n = ps.length;
   if (+$('#roomCount').textContent !== n) {
     $('#roomCount').textContent = n; $('#roomCountL').textContent = n === 1 ? 'candidate' : 'candidates';
@@ -550,11 +562,27 @@ function renderLobby(){
   shown.forEach(p => {
     if (seatEls.has(p.id)) return;
     const el = document.createElement('div'); el.className = 'seat';
-    el.innerHTML = `<button class="kick" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}">${Icons.svg('xmark', 'mono')}</button><span class="av" style="animation-delay:${-Math.random() * 2}s">${Icons.avatar(p.avatar)}</span><span class="nm">${esc(p.name)}</span>`;
+    el.innerHTML = `<button class="kick" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}">${Icons.svg('xmark', 'mono')}</button><span class="sq"><i></i>0</span><span class="av" style="animation-delay:${-Math.random() * 2}s">${Icons.avatar(p.avatar)}</span><span class="nm">${esc(p.name)}</span>`;
     el.querySelector('.kick').onclick = () => kick(p, el);
     box.appendChild(el); seatEls.set(p.id, el);
     if (!firstLoad) { Sound.play('pop'); if (!RM) gsap.fromTo(el, { scale:0, rotation:gsap.utils.random(-30, 30) }, { scale:1, rotation:0, duration:.6, ease:'back.out(2.2)' }); }
   });
+  // stress-ball squeezes from the phones: counter on each seat (wiggles when it goes up) + the most nervous candidate
+  shown.forEach(p => {
+    const el = seatEls.get(p.id); if (!el) return;
+    const n = p.squeeze || 0, b = el.querySelector('.sq'), before = +(el.dataset.sq || 0);
+    if (n === before) return;
+    el.dataset.sq = n; b.classList.toggle('on', n > 0); b.lastChild.textContent = n;
+    if (!RM && !firstLoad && n > before) gsap.fromTo(el, { rotation:-6 }, { rotation:0, duration:.6, ease:'elastic.out(1.6,.25)' });
+  });
+  const nv = [...ps].sort((a, b) => (b.squeeze || 0) - (a.squeeze || 0))[0];
+  $('#nerv').classList.toggle('on', !!nv && nv.squeeze >= 10);
+  if (nv && nv.squeeze >= 10) {
+    const t = `${nv.name} · ${nv.squeeze} squeezes`;
+    if ($('#nervTxt').textContent !== t) { const who = $('#nerv').dataset.id !== nv.id; $('#nervTxt').textContent = t; $('#nerv').dataset.id = nv.id;
+      if (!RM && who && !firstLoad) { gsap.fromTo('#nerv', { scale:1.4, rotation:-10 }, { scale:1, rotation:4, duration:.7, ease:'elastic.out(1.2,.35)' }); Sound.play('pop'); } }
+  }
+  $('.sq-tip').style.display = n && n <= 21 ? 'block' : 'none';
   if (!all) { const m = document.createElement('div'); m.className = 'more'; m.innerHTML = `+ ${n - cap} more in the corridor ${Icons.svg('walk')}`; box.appendChild(m); }
 }
 
@@ -752,7 +780,9 @@ async function renderPodium(){
   if (done.length) { const f = [...done].sort((a, b) => a.timeMs - b.timeMs)[0]; awards.push(['zap','Speed demon',`${f.name} · ${(f.timeMs / 1000).toFixed(1)}s`,'#FFE58A']); }
   const st = [...ps].sort((a, b) => (b.best || 0) - (a.best || 0))[0];
   if (st && st.best >= 2) awards.push(['flame','Streak master',`${st.name} · ${st.best} in a row`,'#ffd7a8']);
-  if (done.length > 1) { const sl = [...done].sort((a, b) => b.timeMs - a.timeMs)[0]; awards.push(['snail','Took the scenic route',`${sl.name} · ${(sl.timeMs / 1000).toFixed(1)}s`,'#d9f7e3']); }
+  const nv = [...ps].sort((a, b) => (b.squeeze || 0) - (a.squeeze || 0))[0];
+  if (nv && nv.squeeze >= 10) awards.push(['drop','Most nervous (waiting room)',`${nv.name} · ${nv.squeeze} squeezes`,'#ffe0db']);
+  else if (done.length > 1) { const sl = [...done].sort((a, b) => b.timeMs - a.timeMs)[0]; awards.push(['snail','Took the scenic route',`${sl.name} · ${(sl.timeMs / 1000).toFixed(1)}s`,'#d9f7e3']); }
   if (ps.length >= 4) { const lo = ps[ps.length - 1]; awards.push(['ticket','Bravest attempt',`${lo.name} · ${lo.score} pts`,'#dbe4ff']); }
   $('#awards').innerHTML = awards.map(([i, t, w, bg]) => `<div class="card award" style="background:${bg}"><span class="ai">${Icons.svg(i)}</span><div><b>${t}</b><span>${esc(w)}</span></div></div>`).join('');
 

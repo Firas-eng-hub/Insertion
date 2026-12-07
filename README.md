@@ -37,11 +37,12 @@ on the player id). Replays work, they just don't touch the board.
 
 - `GET /api/score` returns `{ players, counts, total }`, sorted by score then time
 - `POST /api/score` with `{ id, name, avatar, score, timeMs }` saves the first attempt
-- `POST /api/score?reset=KEY` clears everything and returns to free play (KEY must equal `RESET_KEY`)
+- `POST /api/score?reset=KEY` clears everything and reopens the waiting room (KEY must equal `RESET_KEY`)
 - `GET /api/game` returns the phase and all players with live progress; `POST /api/game` takes
   `join`, `progress` and the host actions `lobby`, `start`, `end`, `open` (with `key`)
 
-Without the dashboard (free play) phones start immediately, as before.
+Phones never start on their own: they wait in the waiting room until the host presses **Start** on the dashboard.
+A student who joins after Start goes straight into the game.
 
 ## Deploy on Vercel
 
@@ -111,10 +112,13 @@ To use your own tracks, add any of these MP3 files at the project root (next to 
 ## In class (dashboard flow)
 
 1. Open `/dashboard` on the PC (full screen, F11). Click 🔑 once and enter your `RESET_KEY`.
-2. Click **🚪 Open the waiting room** (or **🔄 New game** from the podium). This clears the last game.
+2. The waiting room is open straight away (after a game, click **🔄 New game** on the podium to clear it).
 3. Students scan the QR code, pick an avatar and type their name. Their phones show "You're in!" and
    they pop into the waiting room on the big screen. To remove someone (wrong name, duplicate, joke name),
    hover over their seat and click the red ✕: their phone goes back to the start screen and they can join again.
+   While they wait, students can squeeze a **stress ball** on their phone (silly reactions at 5, 20, 40, 70,
+   100… squeezes, the ball "resigns" at 300). Each seat shows its squeeze count, the most nervous student
+   gets a sticker on the big screen and a "Most nervous" award on the podium.
 4. Click **🚀 Start the job hunt**: every phone starts at the same moment and the dashboard switches
    to the live **career ladder**. Each avatar climbs from Intern 🧃 to CEO 👑 after every answer,
    with live commentary ("🔥 Amira is ON FIRE!", "🙈 Leo chose… poorly"), lead changes and HIRED toasts.
