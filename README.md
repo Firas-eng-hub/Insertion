@@ -65,6 +65,10 @@ phone, use your computer's LAN IP instead of localhost.
 
 ## Design notes
 
+- The landing page is a comic game-show set: rotating sunburst, a "HIRED!" rubber stamp that slams
+  onto the logo (tap it to stamp again), a news crawl of absurd job ads from all three eras, and a
+  nervous candidate peeking over a "HELLO my name is" sticker while reciting interview clichés
+  (tap them for another one). Pressing start stamps the sticker APPROVED and launches the candidate into 1985.
 - Each era is its own world: sepia newspaper and typewriter (1985), a clean app look (today), neon
   glass with a moving grid (2040). Fonts: Special Elite, Courier Prime, Inter, Orbitron, Space Grotesk.
 - Animations use GSAP (+ TextPlugin, Flip) and canvas-confetti from jsDelivr, and only animate
