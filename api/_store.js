@@ -108,8 +108,8 @@ export function newPlayer({ id, name, avatar }) {
 }
 
 // Public view: no internal fields beyond what the screens need.
-export const publicPlayer = ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt, words }) =>
-  ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt, words: words || [] });
+export const publicPlayer = ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt, words, bonus }) =>
+  ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt, words: words || [], bonus: bonus || [] });
 
 export function counts(players) {
   const c = { HIRED: 0, WAITLISTED: 0, REJECTED: 0 };

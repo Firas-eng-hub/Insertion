@@ -84,6 +84,14 @@ each student gets one random question per slot (9 per game), so neighbours usual
 Every word a student cracks fills the **class crossword** (`crossword.js`): live on the dashboard during the
 race, complete with clues on the podium, and on each phone's result screen.
 
+- **Bonus words:** after the 9 questions, the result screen offers a bonus round. Students can try the words
+  they didn't get (words the class still needs come first). No timer, no points, free hint; every word
+  they crack goes straight onto the big screen, even during the podium.
+- **Mystery word:** 6 circled cells, each in a different word, spell **CAREER** once those words are
+  cracked. The letters fill in live on the dashboard and the phones. When the class completes it, the
+  podium plays a big reveal; the host can also click **Reveal it** on the podium crossword at any time.
+  Change `PHRASE` in `crossword.js` to use another word (its letters must exist in the grid).
+
 To edit questions, change `ERAS` in `index.html`; the comment above it describes the data for each format.
 Crossword words and clues live in `crossword.js` (the layout is generated automatically).
 
