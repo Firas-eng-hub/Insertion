@@ -68,7 +68,8 @@ phone, use your computer's LAN IP instead of localhost.
 1. Open `/dashboard` on the PC (full screen, F11). Click 🔑 once and enter your `RESET_KEY`.
 2. Click **🚪 Open the waiting room** (or **🔄 New game** from the podium). This clears the last game.
 3. Students scan the QR code, pick an avatar and type their name. Their phones show "You're in!" and
-   they pop into the waiting room on the big screen.
+   they pop into the waiting room on the big screen. To remove someone (wrong name, duplicate, joke name),
+   hover over their seat and click the red ✕: their phone goes back to the start screen and they can join again.
 4. Click **🚀 Start the job hunt**: every phone starts at the same moment and the dashboard switches
    to the live **career ladder**. Each avatar climbs from Intern 🧃 to CEO 👑 after every answer,
    with live commentary ("🔥 Amira is ON FIRE!", "🙈 Leo chose… poorly"), lead changes and HIRED toasts.

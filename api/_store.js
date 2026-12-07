@@ -20,6 +20,8 @@ function memCmd([op, key, ...a]) {
     case 'HSET': hash().set(a[0], a[1]); return 1;
     case 'HSETNX': if (hash().has(a[0])) return 0; hash().set(a[0], a[1]); return 1;
     case 'HLEN': return hash().size;
+    case 'HDEL': return hash().delete(a[0]) ? 1 : 0;
+    case 'HEXISTS': return hash().has(a[0]) ? 1 : 0;
     case 'HGETALL': return [...hash()].flat();
     default: throw new Error('Unsupported ' + op);
   }

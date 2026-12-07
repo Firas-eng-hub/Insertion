@@ -851,7 +851,8 @@ function enterWaitingRoom(){
   clearInterval(wrPoll); lastCount = 0;
   const tick = async () => {
     try {
-      const d = await api('/api/game?lite=1', null, 4000);
+      const d = await api('/api/game?lite=1&id=' + encodeURIComponent(playerId), null, 4000);
+      if (d.here === false && d.state.phase === 'lobby') return kicked();
       if (d.count !== lastCount) { lastCount = d.count; $('#wrCount').textContent = d.count; $('#wrCountL').textContent = d.count === 1 ? 'candidate' : 'candidates';
         if (!RM) gsap.fromTo('#wrCount', { scale:1.8 }, { scale:1, duration:.5, ease:'elastic.out(1,.4)' }); }
       if (d.state.phase !== 'lobby') { S.round = d.state.round; S.counted = !alreadyPlayed(); leaveWaitingRoom(); }
@@ -871,6 +872,14 @@ async function leaveWaitingRoom(){
     await gsap.fromTo('#flash', { xPercent:-100, skewX:-15, opacity:1 }, { xPercent:100, duration:.5, ease:'power2.in' }); gsap.set('#flash', { opacity:0 });
   }
   beginGame();
+}
+
+function kicked(){
+  clearInterval(wrPoll); clearInterval(wrDoingT); if (wrTl) wrTl.kill();
+  vibrate([80,40,80]); Sound.play('buzz');
+  $('#joinHint').innerHTML = '<b>The host removed you from the waiting room.</b> Check your name and join again.';
+  show('s-join'); setEra('lobby'); resetLobby();
+  say('Ouch. Security walked me out. Fix the name tag and try again?');
 }
 
 function resetLobby(){

@@ -1,10 +1,11 @@
 // Game flow shared by the phones and the PC dashboard.
 //
-// GET  /api/game?lite=1  → { state, count }            (phones in the waiting room)
+// GET  /api/game?lite=1&id=ID  → { state, count, here }  (phones in the waiting room; here=false once removed)
 // GET  /api/game         → { state, players, counts }  (dashboard)
 // POST /api/game  { action:'join', id, name, avatar }
 // POST /api/game  { action:'progress', id, name, avatar, score, step, timeMs, streak, best, last }
 // POST /api/game  { action:'check'|'lobby'|'start'|'end'|'open', key }   (host only, key = RESET_KEY)
+// POST /api/game  { action:'kick', key, id }                               (host only: remove a player)
 //
 // Phases: open (free play, phones start instantly) → lobby (phones wait) → playing → ended.
 import {
@@ -20,7 +21,12 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const state = await getState();
       if (url.searchParams.has('lite')) {
-        return res.status(200).json({ state, count: await redis('HLEN', KEYS.players) });
+        const id = url.searchParams.get('id');
+        const [count, here] = await Promise.all([
+          redis('HLEN', KEYS.players),
+          validId(id) ? redis('HEXISTS', KEYS.players, id) : null,
+        ]);
+        return res.status(200).json({ state, count, ...(here === null ? {} : { here: here === 1 }) });
       }
       const players = await allPlayers();
       return res.status(200).json({ state, players: players.map(publicPlayer), counts: counts(players), total: players.length });
@@ -32,10 +38,15 @@ export default async function handler(req, res) {
     try { body = await readBody(req); } catch { return res.status(400).json({ error: 'Invalid JSON' }); }
     const { action } = body;
 
-    if (['check', 'lobby', 'start', 'end', 'open'].includes(action)) {
+    if (['check', 'lobby', 'start', 'end', 'open', 'kick'].includes(action)) {
       if (!process.env.RESET_KEY || body.key !== process.env.RESET_KEY) return res.status(403).json({ error: 'Wrong host key' });
       const state = await getState();
       if (action === 'check') return res.status(200).json({ ok: true, state });
+      if (action === 'kick') {
+        if (!validId(body.id)) return res.status(400).json({ error: 'Invalid id' });
+        await redis('HDEL', KEYS.players, body.id);
+        return res.status(200).json({ ok: true });
+      }
       if (action === 'lobby' || action === 'open') {
         await redis('DEL', KEYS.players);
         const next = { phase: action, round: newRound(), at: Date.now() };

@@ -73,6 +73,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .seats{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;padding:26px 30px;align-content:start}
 .seat{height:116px;border:4px solid #111;border-radius:18px;background:#FFF6D6;box-shadow:5px 5px 0 #111;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .seat .av{font-size:50px;line-height:1;display:inline-block;animation:bob 1.8s ease-in-out infinite}
+.seat{position:relative}
+.seat .kick{position:absolute;top:6px;right:6px;width:34px;height:34px;border:3px solid #111;border-radius:50%;background:#FF4D4D;color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s;padding:0}
+.seat:hover .kick,.seat .kick:focus-visible{opacity:1;transform:scale(1)}
+.seat .kick:hover{background:#d61f1f}
 .seat .nm{font-family:'Permanent Marker';font-size:22px;color:#1b2a8a;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
 @keyframes bob{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -6px;rotate:4deg}}
 .more{grid-column:span 7;text-align:center;font-weight:900;font-size:26px}
@@ -324,10 +328,10 @@ const eraIcon = step => Icons.svg(step <= 3 ? 'clock' : step <= 6 ? 'laptop' : '
 let hostKey = localStorage.getItem('gh_hostkey') || '';
 function askKey(){ const k = prompt('Host key (the RESET_KEY you set in Vercel):', hostKey); if (k !== null) { hostKey = k.trim(); localStorage.setItem('gh_hostkey', hostKey); } return hostKey; }
 $('#keyBtn').onclick = () => askKey();
-async function host(action){
+async function host(action, extra){
   Sound.unlock();
   if (!hostKey && !askKey()) return null;
-  const r = await fetch('/api/game', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ action, key:hostKey }) });
+  const r = await fetch('/api/game', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ action, key:hostKey, ...extra }) });
   if (r.status === 403) { alert('Wrong host key. Try again.'); localStorage.removeItem('gh_hostkey'); hostKey = ''; return null; }
   if (!r.ok) { alert('Something went wrong (' + r.status + ')'); return null; }
   const d = await r.json(); await poll(true); return d;
@@ -381,11 +385,19 @@ function renderLobby(){
   shown.forEach(p => {
     if (seatEls.has(p.id)) return;
     const el = document.createElement('div'); el.className = 'seat';
-    el.innerHTML = `<span class="av" style="animation-delay:${-Math.random() * 2}s">${Icons.avatar(p.avatar)}</span><span class="nm">${esc(p.name)}</span>`;
+    el.innerHTML = `<button class="kick" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}">${Icons.svg('xmark', 'mono')}</button><span class="av" style="animation-delay:${-Math.random() * 2}s">${Icons.avatar(p.avatar)}</span><span class="nm">${esc(p.name)}</span>`;
+    el.querySelector('.kick').onclick = () => kick(p, el);
     box.appendChild(el); seatEls.set(p.id, el);
     if (!firstLoad) { Sound.play('pop'); if (!RM) gsap.fromTo(el, { scale:0, rotation:gsap.utils.random(-30, 30) }, { scale:1, rotation:0, duration:.6, ease:'back.out(2.2)' }); }
   });
   if (n > 27) { const m = document.createElement('div'); m.className = 'more'; m.innerHTML = `+ ${n - 27} more in the corridor ${Icons.svg('walk')}`; box.appendChild(m); }
+}
+
+async function kick(p, el){
+  if (!confirm(`Remove "${p.name}" from the waiting room?`)) return;
+  const r = await host('kick', { id:p.id }); if (!r) return;
+  Sound.play('bad');
+  if (!RM) gsap.to(el, { x:60, y:-40, rotation:25, opacity:0, duration:.35, ease:'power2.in' });
 }
 
 /* ---------- race ---------- */
