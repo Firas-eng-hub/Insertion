@@ -167,6 +167,17 @@ body.era-lobby .icon-btn{background:#111;color:#FFD84D;box-shadow:3px 3px 0 #E84
 .wr-status{font-weight:800;font-size:18px;background:#111;color:#fff;padding:10px 18px;border-radius:99px;box-shadow:3px 3px 0 #E8402F}
 .wr-status b{color:#FFD84D;display:inline-block;font-size:22px}
 .wr-doing{font-weight:700;font-size:17px;min-height:1.4em;color:#3a3320}
+#s-lobby{gap:6px;padding-top:16px;padding-bottom:12px}
+#s-lobby .wr-scene{transform:scale(.68);margin:-34px 0 -40px}
+/* stress ball mini-game */
+.jit{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #111;border-radius:20px;box-shadow:5px 5px 0 #111;padding:10px 16px 10px 10px;width:min(340px,92%);text-align:left}
+.ball{flex:none;width:96px;height:96px;border-radius:50%;border:0;padding:0;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.ball svg{width:100%;height:100%;display:block;overflow:visible}
+.jit-txt{min-width:0;flex:1}
+.jit-n{font-weight:800;font-size:15px;color:#555}
+.jit-n b{font-family:'Bowlby One',var(--ft);font-size:30px;color:#E8402F;display:inline-block;min-width:1ch}
+.jit-msg{font-weight:800;font-size:15px;line-height:1.25;color:#111;min-height:2.5em}
+.sq-pop{position:fixed;z-index:70;pointer-events:none;font-family:'Bowlby One',var(--ft);font-size:20px;color:#E8402F;text-shadow:2px 2px 0 #fff}
 #goStamp{position:fixed;left:50%;top:45%;z-index:75;font-family:'Bowlby One',Impact,sans-serif;font-size:120px;color:#E8402F;-webkit-text-stroke:4px #111;
   paint-order:stroke fill;text-shadow:8px 8px 0 #111;opacity:0;pointer-events:none}
 
@@ -635,11 +646,15 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
 
   <!-- WAITING ROOM (host has not started yet) -->
   <section class="screen" id="s-lobby">
-    <div><div class="wr-stamp">YOU'RE IN!</div><p class="wr-sub">Eyes on the big screen <i data-icon="eye"></i></p></div>
+    <div><div class="wr-stamp">YOU'RE IN!</div><p class="wr-sub" id="wrSub">Eyes on the big screen <i data-icon="eye"></i></p></div>
     <div class="wr-scene"><span class="wr-clock"><i data-icon="clock" class="live"></i></span><span class="wr-zz" id="wrZz">z</span><span class="wr-me" id="wrFace"></span><span class="wr-chair"><i data-icon="chair"></i></span></div>
     <div class="wr-tag"><div>HELLO my name is</div><p id="wrName"></p></div>
     <div class="wr-status"><b id="wrCount">1</b> <span id="wrCountL">candidate</span> in the waiting room</div>
     <div class="wr-doing" id="wrDoing">Straightening tie…</div>
+    <div class="jit">
+      <button class="ball" id="ball" aria-label="Squeeze the stress ball"></button>
+      <div class="jit-txt"><div class="jit-n"><b id="sqN">0</b> squeezes</div><div class="jit-msg" id="sqMsg">Nervous? Squeeze the stress ball!</div></div>
+    </div>
   </section>
 
   <!-- SUSPENSE -->
@@ -1050,7 +1065,7 @@ async function start(){
   S.round = state.round || S.round;
   S.counted = !alreadyPlayed();
   $('#startBtn').disabled = false;
-  if (state.phase === 'lobby') return enterWaitingRoom();
+  if (state.phase !== 'playing') return enterWaitingRoom();   // the game only starts when the host presses Start
   if (!RM) { await gsap.fromTo('#flash', { xPercent:-100, skewX:-15, opacity:1 }, { xPercent:100, duration:.5, ease:'power2.in' }); gsap.set('#flash', { opacity:0 }); }
   beginGame();
 }
@@ -1066,7 +1081,7 @@ const DOING = ['Straightening tie…','Practising a firm handshake','Pretending 
   'Rehearsing "my biggest weakness"…','Googling "how to look confident"','Stretching typing fingers','Breathing in… breathing out…','Warming up for the class crossword…'];
 let wrPoll = 0, wrGen = 0, wrDoingT = 0, wrTl = null, lastCount = 0;
 function enterWaitingRoom(){
-  show('s-lobby');
+  show('s-lobby'); resetBall();
   $('#wrFace').innerHTML = Icons.avatar(S.avatar); $('#wrName').textContent = S.name;
   let k = 0; $('#wrDoing').textContent = DOING[0];
   clearInterval(wrDoingT);
@@ -1085,10 +1100,16 @@ function enterWaitingRoom(){
   const tick = async () => {
     try {
       const d = await api('/api/game?lite=1&id=' + encodeURIComponent(playerId), null, 4000);
-      if (d.here === false && d.state.phase === 'lobby') return kicked();
+      const ph = d.state.phase;
+      if (ph === 'playing') { S.round = d.state.round; S.counted = !alreadyPlayed(); return leaveWaitingRoom(); }
+      if (d.state.round !== S.round) {   // the host opened a new game: hop into it quietly
+        const st = await join(S.name); S.round = st.round || d.state.round; sqSent = 0; return;
+      }
+      if (d.here === false) return kicked();
+      $('#wrSub').innerHTML = ph === 'ended' ? 'That round is over. Next one soon!' : `Eyes on the big screen ${Icons.svg('eye')}`;
       if (d.count !== lastCount) { lastCount = d.count; $('#wrCount').textContent = d.count; $('#wrCountL').textContent = d.count === 1 ? 'candidate' : 'candidates';
         if (!RM) gsap.fromTo('#wrCount', { scale:1.8 }, { scale:1, duration:.5, ease:'elastic.out(1,.4)' }); }
-      if (d.state.phase !== 'lobby') { S.round = d.state.round; S.counted = !alreadyPlayed(); leaveWaitingRoom(); }
+      sendSqueeze();
     } catch(e){}
   };
   // Every ~2.5 s with jitter, so 30 phones don't all hit the server at the same instant.
@@ -1096,6 +1117,63 @@ function enterWaitingRoom(){
   const loop = async () => { await tick(); if (gen === wrGen) wrPoll = setTimeout(loop, 2000 + Math.random() * 1000); };
   wrPoll = setTimeout(loop, 0);
 }
+/* ---------- stress ball: something silly to do while the host gets ready ---------- */
+const SQ_TIERS = [
+  [0,  'Nervous? Squeeze the stress ball!', 0],
+  [5,  'Okay. A little nervous. Totally normal.', 0],
+  [20, 'Palms: sweaty. Knees: weak. Vibes: fine.', 1],
+  [40, 'The receptionist is staring at you.', 1],
+  [70, 'Someone in the corridor just asked if you\'re OK.', 2],
+  [100, '100 squeezes! You are now 0% stressed and 100% squeezed.', 2],
+  [150, 'The stress ball has asked for a lunch break.', 3],
+  [220, 'The ball has filed a complaint with HR.', 3],
+  [300, 'Stress ball #1 has resigned. Here is stress ball #2.', 4],
+  [400, 'Ball #2 is now in therapy. Please calm down.', 4],
+  [500, 'LEGENDARY NERVES. Put this on your CV.', 5],
+];
+const BALL_COLORS = ['#FFD84D','#FF9F43','#FF6B6B','#E84393','#2D5BFF','#12a150'];
+let sqN = 0, sqSent = 0, sqBusy = false, sqTier = 0;
+function ballSvg(mood){
+  // mood 0 calm → 5 totally frazzled; after 300 squeezes a fresh ball (new colour)
+  const c = BALL_COLORS[sqN >= 300 ? 4 + (sqN >= 500) : Math.min(mood, 3)];
+  const eyes = mood >= 4 ? '<path d="M33 40l8 6M41 40l-8 6M59 40l8 6M67 40l-8 6" stroke="#111" stroke-width="4" stroke-linecap="round"/>'
+    : mood >= 2 ? '<circle cx="37" cy="43" r="6" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="63" cy="43" r="6" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="37" cy="43" r="2.4"/><circle cx="63" cy="43" r="2.4"/>'
+    : '<circle cx="37" cy="43" r="4.5"/><circle cx="63" cy="43" r="4.5"/>';
+  const mouth = mood >= 3 ? '<path d="M32 66q6-7 12 0t12 0 12 0" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>'
+    : mood >= 1 ? '<rect x="36" y="60" width="28" height="9" rx="3" fill="#fff" stroke="#111" stroke-width="3"/><path d="M43 60v9M50 60v9M57 60v9" stroke="#111" stroke-width="2"/>'
+    : '<path d="M36 62q14 12 28 0" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>';
+  const sweat = mood >= 1 ? '<path d="M78 22q6 9 0 13q-6-4 0-13z" fill="#5BC0EB" stroke="#111" stroke-width="2"/>' : '';
+  return `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="94" rx="30" ry="5" fill="rgba(0,0,0,.15)"/><circle cx="50" cy="50" r="42" fill="${c}" stroke="#111" stroke-width="5"/>
+    <ellipse cx="34" cy="26" rx="10" ry="6" fill="rgba(255,255,255,.55)" transform="rotate(-25 34 26)"/>${eyes}${mouth}${sweat}</svg>`;
+}
+function resetBall(){ sqN = 0; sqSent = 0; sqTier = 0; $('#sqN').textContent = '0'; $('#sqMsg').textContent = SQ_TIERS[0][1]; $('#ball').innerHTML = ballSvg(0); }
+$('#ball').onpointerdown = (e) => {
+  e.preventDefault(); Sound.unlock();
+  sqN++; $('#sqN').textContent = sqN;
+  Sound.tone(260 + (sqN % 12) * 28, .07, 'sine', .14, 0, 520 + (sqN % 12) * 40); vibrate(8);
+  let t = sqTier; while (t + 1 < SQ_TIERS.length && sqN >= SQ_TIERS[t + 1][0]) t++;
+  if (t !== sqTier) {
+    sqTier = t; $('#ball').innerHTML = ballSvg(SQ_TIERS[t][2]); $('#sqMsg').textContent = SQ_TIERS[t][1];
+    Sound.play(sqN === 300 || sqN === 500 ? 'fanfare' : 'chime');
+    if (!RM) gsap.fromTo('#sqMsg', { scale:.7, opacity:0 }, { scale:1, opacity:1, duration:.4, ease:'back.out(2.5)' });
+  }
+  if (!RM) {
+    gsap.fromTo('#ball svg', { scaleX:1.28, scaleY:.72 }, { scaleX:1, scaleY:1, duration:.55, ease:'elastic.out(1.2,.3)', transformOrigin:'50% 90%', overwrite:true });
+    gsap.fromTo('#sqN', { scale:1.4 }, { scale:1, duration:.3 });
+    const r = $('#ball').getBoundingClientRect(), pop = document.createElement('div');
+    pop.className = 'sq-pop'; const words = ['squish','+1','eek','boing','squeak','phew']; pop.textContent = words[Math.floor(Math.random() * words.length)];
+    pop.style.left = (r.left + r.width / 2 - 20 + gsap.utils.random(-30, 30)) + 'px'; pop.style.top = (r.top) + 'px'; document.body.appendChild(pop);
+    gsap.to(pop, { y:-60, opacity:0, rotation:gsap.utils.random(-25, 25), duration:.8, ease:'power2.out', onComplete:() => pop.remove() });
+  }
+};
+// The big screen shows the most nervous candidate; send the count now and then (never during the game).
+async function sendSqueeze(){
+  if (sqBusy || sqN <= sqSent) return;
+  sqBusy = true; const n = sqN;
+  try { await api('/api/game', { action:'squeeze', id:playerId, n }); sqSent = n; } catch(e){}
+  sqBusy = false;
+}
+
 async function leaveWaitingRoom(){
   clearTimeout(wrPoll); wrGen++; clearInterval(wrDoingT); if (wrTl) wrTl.kill();
   vibrate([60,40,60]); Sound.play('fanfare');

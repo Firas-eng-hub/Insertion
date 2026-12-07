@@ -1,7 +1,7 @@
 // Final scores.
 // GET  /api/score            → finished players, sorted (best score first, then fastest)
 // POST /api/score            → { id, name, avatar, score, timeMs, best } saves a player's FIRST finished attempt
-// POST /api/score?reset=KEY  → clears everything and returns to free play (KEY must equal RESET_KEY)
+// POST /api/score?reset=KEY  → clears everything and reopens the waiting room (KEY must equal RESET_KEY)
 import {
   KEYS, redis, setState, getPlayer, putPlayer, allPlayers, newPlayer, publicPlayer, counts,
   cleanName, validId, validScore, readBody, newRound, resultFor, MAX_TIME, validWord,

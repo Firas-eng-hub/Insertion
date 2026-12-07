@@ -5,11 +5,13 @@
 // GET  /api/game         → { state, players, counts, storage }  (dashboard; storage 'memory' = no database connected)
 // POST /api/game  { action:'join', id, name, avatar }
 // POST /api/game  { action:'progress', id, name, avatar, score, step, timeMs, streak, best, last, word? }  (word = crossword id solved)
+// POST /api/game  { action:'squeeze', id, n }  waiting-room stress ball counter (just for fun, shown on the dashboard)
 // POST /api/game  { action:'word', id, word }   bonus word after the game: no points, fills the class crossword
 // POST /api/game  { action:'check'|'lobby'|'start'|'end'|'open', key }   (host only, key = RESET_KEY)
 // POST /api/game  { action:'kick', key, id }                               (host only: remove a player)
 //
-// Phases: open (free play, phones start instantly) → lobby (phones wait) → playing → ended.
+// Phases: open → lobby → playing → ended. Phones only start while the phase is 'playing' (the host pressed Start);
+// in every other phase they wait in the waiting room.
 import {
   KEYS, redis, getState, setState, getPlayer, putPlayer, allPlayers, newPlayer, publicPlayer, counts,
   cleanName, validId, validScore, readBody, newRound, MAX_TIME, validWord, pipeline, parseState, usingMemory,
@@ -53,7 +55,10 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
       if (action === 'lobby' || action === 'open') {
-        await redis('DEL', KEYS.players);
+        // From 'open' the players are phones already waiting: keep them. Otherwise it's a new game: clear the board.
+        if (action === 'lobby' && state.phase === 'open') {
+          for (const p of await allPlayers()) if (p.step > 0 || p.done) await redis('HDEL', KEYS.players, p.id);   // leftovers from free play
+        } else await redis('DEL', KEYS.players);
         const next = { phase: action, round: newRound(), at: Date.now() };
         await setState(next);
         return res.status(200).json({ ok: true, state: next });
@@ -87,6 +92,15 @@ export default async function handler(req, res) {
         last: [0, 5, 10].includes(Number(body.last)) ? Number(body.last) : null,
       });
       if (validWord(body.word)) player.words = [...new Set([...(player.words || []), body.word])];
+      await putPlayer(player);
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'squeeze') {
+      const n = Math.min(9999, Math.max(0, Number(body.n) | 0));
+      const player = await getPlayer(body.id);
+      if (!player || player.step > 0 || n <= (player.squeeze || 0)) return res.status(200).json({ ok: true, ignored: true });
+      player.squeeze = n;
       await putPlayer(player);
       return res.status(200).json({ ok: true });
     }
