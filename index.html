@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFD84D">
 <title>Get Hired · A time-machine job hunt</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💼</text></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2.2' stroke-linejoin='round'%3E%3Crect x='2' y='7' width='20' height='14' rx='2' fill='%23E8402F'/%3E%3Cpath d='M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Courier+Prime:wght@400;700&family=Permanent+Marker&family=Inter:wght@400;600;800;900&family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
@@ -150,6 +150,48 @@ body.era-lobby .icon-btn{background:#111;color:#FFD84D;box-shadow:3px 3px 0 #E84
 @keyframes swing{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
 .hint{font-size:14px;color:var(--muted);text-align:center;min-height:1.2em;font-weight:600}
 .hint b{color:#E8402F}
+
+/* phone waiting room (dashboard lobby) */
+#s-lobby{justify-content:space-evenly;align-items:center;text-align:center;color:#111;gap:10px;padding-top:30px}
+.wr-stamp{display:inline-block;font-family:'Bowlby One',Impact,sans-serif;font-size:50px;color:#12a150;border:6px solid #12a150;border-radius:12px;padding:0 16px 4px;
+  transform:rotate(-6deg);background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 3px #FFD84D,inset 0 0 0 6px #12a150}
+.wr-sub{margin-top:14px;font-weight:900;font-size:22px}
+.wr-scene{position:relative;width:230px;height:210px}
+.wr-clock{position:absolute;left:0;top:0;font-size:46px;animation:jiggle 1s ease-in-out infinite}
+.wr-me{position:absolute;left:50%;bottom:70px;margin-left:-45px;font-size:90px;line-height:1;filter:drop-shadow(3px 4px 0 rgba(17,17,17,.3))}
+.wr-chair{position:absolute;left:50%;bottom:0;margin-left:-48px;font-size:96px;line-height:1}
+.wr-zz{position:absolute;right:6px;top:20px;font-weight:900;font-size:22px}
+.wr-tag{background:#fff;border:3px solid #111;border-radius:14px;box-shadow:5px 5px 0 #111;overflow:hidden;min-width:230px;rotate:-2deg}
+.wr-tag div{background:#2D5BFF;color:#fff;font-family:'Bowlby One';font-size:18px;padding:4px 0;border-bottom:3px solid #111}
+.wr-tag p{font-family:'Permanent Marker',cursive;font-size:30px;color:#1b2a8a;padding:6px 16px}
+.wr-status{font-weight:800;font-size:18px;background:#111;color:#fff;padding:10px 18px;border-radius:99px;box-shadow:3px 3px 0 #E8402F}
+.wr-status b{color:#FFD84D;display:inline-block;font-size:22px}
+.wr-doing{font-weight:700;font-size:17px;min-height:1.4em;color:#3a3320}
+#goStamp{position:fixed;left:50%;top:45%;z-index:75;font-family:'Bowlby One',Impact,sans-serif;font-size:120px;color:#E8402F;-webkit-text-stroke:4px #111;
+  paint-order:stroke fill;text-shadow:8px 8px 0 #111;opacity:0;pointer-events:none}
+
+/* SVG icon + avatar sizing */
+.avatars button .avatar{font-size:40px}
+#hudFace .avatar{font-size:42px}
+#cardFace .avatar{font-size:52px}
+.me-face .avatar{filter:none}
+.wait-ico .avatar{font-size:96px}
+#notif .ni .ic{color:#fff;font-size:24px}
+.ans .x .ic{color:#111}
+.fb-head #fbIcon .ic{font-size:28px;color:#111}
+body.era-future .fb-head #fbIcon .ic{color:#E2E8F0}
+#resVisual .ic{font-size:96px}
+#goldBadge .ic{color:#111}
+.badge .bi .ic{color:#451a03}
+.go .ic{color:#fff}
+.go .brief .ic{font-size:30px;color:#111}
+.ticker-track .ic{color:#FFD84D;font-size:18px}
+.hint .ic{color:#111}
+.wr-chair .ic,.wr-clock .ic{color:#111}
+.sweat .ic{color:#1b5d8f}
+#warp.future .era-icon .ic,#warp.present .era-icon .ic{color:#fff}
+.bar-row .nm .ic{font-size:18px;color:#111}
+#retry .ic{font-size:22px}
 
 /* retry button on the result screen */
 .cta{height:64px;border-radius:20px;font-weight:800;font-size:20px;color:#1e1b4b;background:linear-gradient(90deg,#facc15,#fb923c,#f472b6,#fb923c,#facc15);background-size:200% 100%;
@@ -399,8 +441,8 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
 
 <div id="app">
   <div id="hud" aria-live="polite">
-    <span id="streakFlame">🔥</span>
-    <div class="av"><span id="hudFace">🧑</span><span class="av-outfit" id="hudOutfit">👔</span></div>
+    <span id="streakFlame"><i data-icon="flame" class="live"></i></span>
+    <div class="av"><span id="hudFace"></span><span class="av-outfit" id="hudOutfit"></span></div>
     <div class="cand-info"><div class="cand-name" id="hudName">You</div><div class="cand-era" id="hudEra">1985 · The Past</div></div>
     <div class="cand-score"><span id="scoreNum">0</span><small>/ 90 pts</small></div>
   </div>
@@ -417,12 +459,12 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
     <div class="ticker" aria-hidden="true"><div class="lbl">JOBS</div><div class="ticker-track" id="tickerTrack"></div></div>
     <div class="stagebox">
       <div class="me-row">
-        <div class="me" id="me"><span class="me-face" id="face">🧑</span><span class="sweat" id="sweat">💧</span></div>
-        <div class="bubble" id="bubble"><span id="bubbleText">Hi! I'm here for the job. 👋</span></div>
+        <div class="me" id="me"><span class="me-face" id="face"></span><span class="sweat" id="sweat"><i data-icon="drop"></i></span></div>
+        <div class="bubble" id="bubble"><span id="bubbleText">Hi! I'm here for the job.</span></div>
       </div>
       <label class="tag" id="tag" for="name">
         <div class="tag-head"><b>HELLO</b><span>my name is</span></div>
-        <input id="name" maxlength="16" placeholder="write it here ✍️" autocomplete="off" autocapitalize="words" enterkeyhint="go" spellcheck="false">
+        <input id="name" maxlength="16" placeholder="write it here" autocomplete="off" autocapitalize="words" enterkeyhint="go" spellcheck="false">
         <span class="stampok" id="stampOk">APPROVED</span>
       </label>
     </div>
@@ -430,8 +472,8 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
       <span class="pick-l">Pick your candidate</span>
       <div class="avatars" id="avatars"></div>
     </div>
-    <button class="go" id="startBtn"><span class="brief">💼</span><span>Start my job hunt</span><span class="arrow">→</span></button>
-    <p class="hint" id="joinHint">⏱ 20 s per question · 🤫 no copying, answers are shuffled</p>
+    <button class="go" id="startBtn"><span class="brief"><i data-icon="briefcase"></i></span><span>Start my job hunt</span><span class="arrow"><i data-icon="arrow"></i></span></button>
+    <p class="hint" id="joinHint"><i data-icon="timer"></i> 20 s per question · <i data-icon="shuffle"></i> answers are shuffled, no copying</p>
   </section>
 
   <!-- PLAY -->
@@ -448,15 +490,24 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
     </div>
     <div id="answers"></div>
     <div id="fb">
-      <div class="fb-head"><span id="fbIcon">✅</span><span id="fbTitle">Best move!</span><span class="pts" id="fbPts">+10</span></div>
+      <div class="fb-head"><span id="fbIcon"></span><span id="fbTitle">Best move!</span><span class="pts" id="fbPts">+10</span></div>
       <p class="fb-why" id="fbWhy"></p>
-      <button id="nextBtn">Next →</button>
+      <button id="nextBtn">Next <i data-icon="arrow"></i></button>
     </div>
+  </section>
+
+  <!-- WAITING ROOM (host has not started yet) -->
+  <section class="screen" id="s-lobby">
+    <div><div class="wr-stamp">YOU'RE IN!</div><p class="wr-sub">Eyes on the big screen <i data-icon="eye"></i></p></div>
+    <div class="wr-scene"><span class="wr-clock"><i data-icon="clock" class="live"></i></span><span class="wr-zz" id="wrZz">z</span><span class="wr-me" id="wrFace"></span><span class="wr-chair"><i data-icon="chair"></i></span></div>
+    <div class="wr-tag"><div>HELLO my name is</div><p id="wrName"></p></div>
+    <div class="wr-status"><b id="wrCount">1</b> <span id="wrCountL">candidate</span> in the waiting room</div>
+    <div class="wr-doing" id="wrDoing">Straightening tie…</div>
   </section>
 
   <!-- SUSPENSE -->
   <section class="screen" id="s-wait">
-    <div class="wait-ico">🧑‍💼</div>
+    <div class="wait-ico" id="waitFace"></div>
     <div class="wait-t">The recruiter is deciding…</div>
     <div class="bounce"><i></i><i></i><i></i></div>
   </section>
@@ -464,32 +515,34 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
   <!-- RESULT -->
   <section class="screen" id="s-result">
     <div class="res-hero">
-      <span id="goldBadge">🏅</span>
+      <span id="goldBadge"><i data-icon="medal"></i></span>
       <div id="resVisual"></div>
       <div id="resStamp">HIRED</div>
       <div id="resMsg"></div>
     </div>
     <div class="card" id="shareCard">
       <div class="card-top">
-        <div class="av" id="cardFace">🧑</div>
+        <div class="av" id="cardFace"></div>
         <div><div class="card-name" id="cardName"></div><div class="card-sub" id="cardSub"></div></div>
         <div class="big-score"><span id="cardScore">0</span><small>/90</small></div>
       </div>
       <div class="bars" id="bars"></div>
-      <div class="badge" id="badge"><span class="bi" id="badgeIcon">🏅</span><div><small>Badge earned</small><span id="badgeName"></span></div></div>
+      <div class="badge" id="badge"><span class="bi" id="badgeIcon"></span><div><small>Badge earned</small><span id="badgeName"></span></div></div>
       <div class="card-foot"><span>GET HIRED · 1985 → 2040</span><span id="cardDate"></span></div>
     </div>
     <div id="rankLine"></div>
-    <button class="cta" id="retry">↻ Play again</button>
+    <button class="cta" id="retry"><i data-icon="refresh"></i> Play again</button>
     <p class="res-note" id="resNote"></p>
   </section>
 </div>
 
 <div id="warp"><div class="fx"></div><div class="era-icon" id="warpIcon"></div><div class="year" id="warpYear"></div><div class="era-badge" id="warpBadge"></div><div class="era-intro" id="warpIntro"></div></div>
-<div id="notif"><div class="ni">✓</div><div><b>Recruiter · now</b><span id="notifText">Great answer!</span></div></div>
+<div id="notif"><div class="ni"><i data-icon="check" class="mono"></i></div><div><b>Recruiter · now</b><span id="notifText">Great answer!</span></div></div>
 <div id="holo">+10</div>
-<div id="fire">🔥 On fire!</div>
+<div id="fire"><i data-icon="flame" class="live"></i> On fire!</div>
+<div id="goStamp">GO!</div>
 
+<script src="/icons.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/TextPlugin.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
@@ -499,7 +552,7 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
    CONTENT: 3 eras × 3 stages. p = points (10 best, 5 ok, 0 bad)
    ===================================================================== */
 const ERAS = [
-  { key:'past', name:'The Past', year:1985, icon:'🕰️', outfit:'👔', intro:'1985: no internet. Good luck!',
+  { key:'past', name:'The Past', year:1985, icon:'clock', outfit:'tie', intro:'1985: no internet. Good luck!',
     scenarios:[
       { stage:'Before', text:'You see a bank clerk job in the newspaper.', options:[
         { t:'Prepare a printed CV and visit the bank in person', p:10, why:'In 1985, showing up in person with a printed CV made you memorable.' },
@@ -514,7 +567,7 @@ const ERAS = [
         { t:'Wait for a letter or phone call', p:5, why:'Patient, but a letter would have helped you stand out.' },
         { t:'Call the company every day', p:0, why:'Persistence became pressure. Nobody likes being chased daily.' } ]}
     ]},
-  { key:'present', name:'The Present', year:new Date().getFullYear(), icon:'💻', outfit:'🎧', intro:'Today: video calls, LinkedIn and a thousand tabs open.',
+  { key:'present', name:'The Present', year:new Date().getFullYear(), icon:'laptop', outfit:'headset', intro:'Today: video calls, LinkedIn and a thousand tabs open.',
     scenarios:[
       { stage:'Before', text:'Your video interview starts in 10 minutes.', options:[
         { t:'Test your camera, mic and internet', p:10, why:'No frozen screen, no "can you hear me?": a smooth start.' },
@@ -529,7 +582,7 @@ const ERAS = [
         { t:'Refresh your inbox every 5 minutes', p:5, why:'Hoping is fine, but new applications work better.' },
         { t:'Delete your profile and give up', p:0, why:'One "no" is not the end. Giving up guarantees zero offers.' } ]}
     ]},
-  { key:'future', name:'The Future', year:2040, icon:'🤖', outfit:'🥽', intro:'2040: AI recruiters, VR offices. Stay human.',
+  { key:'future', name:'The Future', year:2040, icon:'bot', outfit:'goggles', intro:'2040: AI recruiters, VR offices. Stay human.',
     scenarios:[
       { stage:'Before', text:'You have an interview in a VR office tomorrow.', options:[
         { t:'Practise with an AI interview assistant and use its feedback', p:10, why:'AI as a coach: you practised and improved with real feedback.' },
@@ -546,7 +599,8 @@ const ERAS = [
     ]}
 ];
 const STAGE_LABEL = { Before:'Before the interview', During:'During the interview', After:'After the interview' };
-const AVATARS = ['🧑','👩','👨','🧕','👱‍♀️','🧔'];
+const AVATARS = Icons.ids;
+const avatarId = v => Icons.legacy[v] || (AVATARS.includes(v) ? v : AVATARS[0]);
 const DURATION = 20000;
 
 /* =====================================================================
@@ -610,37 +664,38 @@ document.addEventListener('pointerdown', () => Sound.unlock(), { once:true });
    ===================================================================== */
 let playerId = localStorage.getItem('gh_id');
 if (!playerId) { playerId = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('gh_id', playerId); }
-const S = { name:'', avatar: localStorage.getItem('gh_avatar') || AVATARS[0], era:0, stage:0, score:0, eraScores:[0,0,0], timeMs:0, streak:0, bestStreak:0, opts:[], locked:true };
-const alreadyPlayed = () => !!localStorage.getItem('gh_done');
+const S = { name:'', avatar: avatarId(localStorage.getItem('gh_avatar')), era:0, stage:0, score:0, eraScores:[0,0,0], timeMs:0, streak:0, bestStreak:0, opts:[], locked:true };
+S.round = 'default';
+const alreadyPlayed = () => localStorage.getItem('gh_done') === S.round;
 
 /* =====================================================================
    JOIN SCREEN
    ===================================================================== */
 const ADS = [
-  '📠 1985 · WANTED: bank clerk. Must own a tie. And a fax.',
-  '💻 TODAY · Entry-level job. 10 years of experience required.',
-  '🤖 2040 · AI recruiter seeks human. Must have feelings.',
-  '📞 1985 · Call before 5 pm. Or never.',
-  '🎸 TODAY · "Rockstar ninja" wanted. Pay: exposure.',
-  '🥽 2040 · VR office. Legs optional.',
-  '✉️ 1985 · Send your CV by post. Wait 6 weeks.',
-  '📹 TODAY · Camera on, please. Yes, the whole interview.',
-  '🛸 2040 · Remote job. Very remote. (Mars)'
+  ['printer','1985 · WANTED: bank clerk. Must own a tie. And a fax.'],
+  ['laptop','TODAY · Entry-level job. 10 years of experience required.'],
+  ['bot','2040 · AI recruiter seeks human. Must have feelings.'],
+  ['call','1985 · Call before 5 pm. Or never.'],
+  ['music','TODAY · "Rockstar ninja" wanted. Pay: exposure.'],
+  ['goggles','2040 · VR office. Legs optional.'],
+  ['mail','1985 · Send your CV by post. Wait 6 weeks.'],
+  ['video','TODAY · Camera on, please. Yes, the whole interview.'],
+  ['planet','2040 · Remote job. Very remote. (Mars)']
 ];
 const CLICHES = [
-  'My biggest weakness? I\'m too punctual. 😇',
-  'In 5 years? In your chair. 😏',
+  'My biggest weakness? I\'m too punctual.',
+  'In 5 years? In your chair.',
   'I work great under pressure. Like 20 seconds of it.',
   'I\'m a team player. Also a solo player.',
   'I know Excel. Well… I\'ve heard of it.',
-  'Hire me. I bring snacks. 🍪',
+  'Hire me. I bring snacks.',
   'References available on request. (My mum.)',
-  'Fluent in Word, PowerPoint and vibes. ✨',
+  'Fluent in Word, PowerPoint and vibes.',
   'I\'ve practised in three different centuries.',
-  'I\'m not nervous. You\'re nervous. 💦'
+  'I\'m not nervous. You\'re nervous.'
 ];
-const HELLO = { '🧑':'Ready to get hired! Mostly.', '👩':'CV printed. Hair done. Let\'s go!', '👨':'I ironed my shirt for this.',
-  '🧕':'Confident, prepared, slightly caffeinated.', '👱‍♀️':'Born ready. Well, born.', '🧔':'This beard means business. 💼' };
+const HELLO = { a1:'Ready to get hired! Mostly.', a2:'CV printed. Hair done. Let\'s go!', a3:'New glasses. Sharper answers.',
+  a4:'Confident, prepared, slightly caffeinated.', a5:'Born ready. Well, born.', a6:'This beard means business.' };
 let sayTl = null, bubbleTimer = 0, clicheIdx = Math.floor(Math.random() * CLICHES.length), idleTl = null;
 
 function say(text, hold = 3600){
@@ -668,9 +723,9 @@ function stampHired(){
     });
 }
 function buildLogo(){
-  const ads = ADS.map(a => `<span>${esc(a)}</span><b>★</b>`).join('');
+  const ads = ADS.map(([i, a]) => `<span>${Icons.svg(i, 'mono')} ${esc(a)}</span><b>★</b>`).join('');
   $('#tickerTrack').innerHTML = ads + ads;
-  $('#face').textContent = S.avatar;
+  $('#face').innerHTML = Icons.avatar(S.avatar);
   $('#sign').onclick = () => { Sound.unlock(); stampHired(); };
   $('#me').onclick = () => { Sound.unlock(); Sound.play('pop'); vibrate(15);
     if (!RM) gsap.fromTo('#me', { scale:.85 }, { scale:1, duration:.6, ease:'elastic.out(1,.35)' });
@@ -699,41 +754,58 @@ function startIdle(){
     .to('#me', { rotation:0, duration:.4, ease:'sine.inOut' });
 }
 function buildAvatars(){
-  $('#avatars').innerHTML = AVATARS.map(a => `<button type="button" data-a="${a}" aria-label="Avatar ${a}" class="${a===S.avatar?'sel':''}">${a}</button>`).join('');
+  $('#avatars').innerHTML = AVATARS.map((a, k) => `<button type="button" data-a="${a}" aria-label="Avatar ${k + 1}" class="${a===S.avatar?'sel':''}">${Icons.avatar(a)}</button>`).join('');
   $('#avatars').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.avatar = b.dataset.a; localStorage.setItem('gh_avatar', S.avatar);
     document.querySelectorAll('#avatars button').forEach(x => x.classList.toggle('sel', x === b)); vibrate(20); Sound.unlock(); Sound.play('pop');
     say(HELLO[S.avatar] || 'Hello!');
-    if (RM) { $('#face').textContent = S.avatar; return; }
+    if (RM) { $('#face').innerHTML = Icons.avatar(S.avatar); return; }
     gsap.fromTo(b, { scale:.7 }, { scale:1, duration:.5, ease:'elastic.out(1,.4)' });
     gsap.timeline().to('#face', { scale:0, rotation:-180, duration:.18, ease:'power2.in' })
-      .call(() => $('#face').textContent = S.avatar)
+      .call(() => $('#face').innerHTML = Icons.avatar(S.avatar))
       .to('#face', { scale:1, rotation:0, duration:.55, ease:'back.out(2.5)' }); };
 }
 function initJoin(){
   $('#name').value = localStorage.getItem('gh_name') || '';
-  if (alreadyPlayed()) $('#joinHint').innerHTML = 'Your <b>first score</b> is already on the board. Replays are just for fun! 🎮';
   $('#startBtn').onclick = () => start();
   const n = $('#name');
   n.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); start(); } });
   n.addEventListener('input', () => { if (!RM) gsap.fromTo('#tag', { scale:1.025 }, { scale:1, duration:.25, ease:'power2.out' }); Sound.play('type'); });
-  n.addEventListener('change', () => { const v = n.value.trim(); if (v) say(`Nice to meet you, ${v}! 🤝`); });
+  n.addEventListener('change', () => { const v = n.value.trim(); if (v) say(`Nice to meet you, ${v}!`); });
   bubbleTimer = setTimeout(() => say(CLICHES[clicheIdx++ % CLICHES.length]), 3200);
+}
+
+async function api(path, body, timeout = 5000){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const r = await fetch(path, body ? { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), signal:ctl.signal } : { cache:'no-store', signal:ctl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+async function refreshState(){
+  try { const d = await api('/api/game?lite=1'); S.round = d.state.round; } catch(e){}
+  if (alreadyPlayed()) $('#joinHint').innerHTML = 'Your <b>first score</b> is already on the board. Replays are just for fun!';
+}
+async function join(name){
+  try { const d = await api('/api/game', { action:'join', id:playerId, name, avatar:S.avatar }); return d.state; }
+  catch(e){ return { phase:'open', round:S.round }; }
 }
 
 async function start(){
   const name = $('#name').value.replace(/\s+/g,' ').trim().slice(0,16);
   Sound.unlock();
-  if (!name) { vibrate([40,30,40]); Sound.play('buzz'); $('#name').focus(); say('Psst… write your name first! ✍️');
+  if (!name) { vibrate([40,30,40]); Sound.play('buzz'); $('#name').focus(); say('Psst… write your name first!');
     if (!RM) gsap.fromTo('#tag', { x:-12 }, { x:0, duration:.6, ease:'elastic.out(1.2,.25)' }); return; }
   vibrate(30); Sound.play('tap');
   localStorage.setItem('gh_name', name);
   $('#name').blur();
-  Object.assign(S, { name, era:0, stage:0, score:0, eraScores:[0,0,0], timeMs:0, streak:0, bestStreak:0, counted: !alreadyPlayed() });
+  Object.assign(S, { name, era:0, stage:0, score:0, eraScores:[0,0,0], timeMs:0, streak:0, bestStreak:0 });
   $('#startBtn').disabled = true;
+  const joining = join(name);
   if (!RM) {
     clearTimeout(bubbleTimer); if (idleTl) idleTl.pause(); if (sayTl) sayTl.kill();
     gsap.set('#bubble', { scale:1, opacity:1 });
-    $('#bubbleText').textContent = 'Off to 1985! Wish me luck! 🚀';
+    $('#bubbleText').textContent = 'Off to the interview! Wish me luck!';
     await gsap.timeline()
       .to('#startBtn', { scaleX:1.1, scaleY:.82, duration:.09 }).to('#startBtn', { scaleX:.96, scaleY:1.06, duration:.1 }).to('#startBtn', { scale:1, duration:.1 })
       .fromTo('#stampOk', { scale:3, opacity:0, rotation:-30 }, { scale:1, opacity:1, rotation:-12, duration:.25, ease:'power4.in',
@@ -741,18 +813,71 @@ async function start(){
       .fromTo('#bubble', { scale:.7 }, { scale:1, duration:.35, ease:'back.out(3)' }, '<')
       .to('#me', { y:-30, duration:.18, ease:'power2.out' }, '+=.25')
       .to('#me', { y:-window.innerHeight, rotation:540, scale:.4, duration:.55, ease:'power2.in', onStart:()=>Sound.play('whoosh') });
-    await gsap.fromTo('#flash', { xPercent:-100, skewX:-15, opacity:1 }, { xPercent:100, duration:.5, ease:'power2.in' }); gsap.set('#flash', { opacity:0 });
   }
+  const state = await joining;
+  S.round = state.round || S.round;
+  S.counted = !alreadyPlayed();
   $('#startBtn').disabled = false;
-  $('#hudName').textContent = name; $('#hudFace').textContent = S.avatar; $('#scoreNum').textContent = '0';
+  if (state.phase === 'lobby') return enterWaitingRoom();
+  if (!RM) { await gsap.fromTo('#flash', { xPercent:-100, skewX:-15, opacity:1 }, { xPercent:100, duration:.5, ease:'power2.in' }); gsap.set('#flash', { opacity:0 }); }
+  beginGame();
+}
+function beginGame(){
+  $('#hudName').textContent = S.name; $('#hudFace').innerHTML = Icons.avatar(S.avatar); $('#scoreNum').textContent = '0';
   document.body.classList.remove('onfire');
   playEra(0);
 }
+
+/* ---------- waiting room: phones wait until the host presses Start on the dashboard ---------- */
+const DOING = ['Straightening tie…','Practising a firm handshake','Pretending to read the company website','Checking teeth for spinach',
+  'Rehearsing "my biggest weakness"…','Googling "how to look confident"','Stretching typing fingers','Breathing in… breathing out…'];
+let wrPoll = 0, wrDoingT = 0, wrTl = null, lastCount = 0;
+function enterWaitingRoom(){
+  show('s-lobby');
+  $('#wrFace').innerHTML = Icons.avatar(S.avatar); $('#wrName').textContent = S.name;
+  let k = 0; $('#wrDoing').textContent = DOING[0];
+  clearInterval(wrDoingT);
+  wrDoingT = setInterval(() => { k = (k + 1) % DOING.length;
+    if (RM) { $('#wrDoing').textContent = DOING[k]; return; }
+    gsap.timeline().to('#wrDoing', { y:-12, opacity:0, duration:.2 }).call(() => $('#wrDoing').textContent = DOING[k]).fromTo('#wrDoing', { y:12, opacity:0 }, { y:0, opacity:1, duration:.3 }); }, 2600);
+  if (!RM) {
+    gsap.fromTo('.wr-stamp', { scale:3, opacity:0, rotation:-25 }, { scale:1, opacity:1, rotation:-6, duration:.3, ease:'power4.in', onComplete(){ Sound.play('stamp'); vibrate(40); } });
+    gsap.from('#s-lobby > *:not(:first-child)', { y:40, opacity:0, duration:.5, stagger:.1, delay:.3, ease:'back.out(1.6)' });
+    wrTl = gsap.timeline({ repeat:-1 })
+      .to('#wrFace', { y:-8, rotation:-6, duration:.6, ease:'sine.inOut' }).to('#wrFace', { y:0, rotation:4, duration:.6, ease:'sine.inOut' })
+      .fromTo('#wrZz', { opacity:0, y:0, x:0, scale:.6 }, { opacity:1, y:-30, x:12, scale:1.4, duration:1.2, ease:'sine.out' }, 0)
+      .to('#wrZz', { opacity:0, duration:.3 }, .9);
+  }
+  clearInterval(wrPoll); lastCount = 0;
+  const tick = async () => {
+    try {
+      const d = await api('/api/game?lite=1', null, 4000);
+      if (d.count !== lastCount) { lastCount = d.count; $('#wrCount').textContent = d.count; $('#wrCountL').textContent = d.count === 1 ? 'candidate' : 'candidates';
+        if (!RM) gsap.fromTo('#wrCount', { scale:1.8 }, { scale:1, duration:.5, ease:'elastic.out(1,.4)' }); }
+      if (d.state.phase !== 'lobby') { S.round = d.state.round; S.counted = !alreadyPlayed(); leaveWaitingRoom(); }
+    } catch(e){}
+  };
+  tick(); wrPoll = setInterval(tick, 1500);
+}
+async function leaveWaitingRoom(){
+  clearInterval(wrPoll); clearInterval(wrDoingT); if (wrTl) wrTl.kill();
+  vibrate([60,40,60]); Sound.play('fanfare');
+  if (!RM) {
+    await gsap.timeline()
+      .set('#goStamp', { xPercent:-50, yPercent:-50 })
+      .fromTo('#goStamp', { scale:4, opacity:0, rotation:-20 }, { scale:1, opacity:1, rotation:-8, duration:.3, ease:'power4.in', onComplete:shakeScreen })
+      .to('#goStamp', { scale:1.15, duration:.15, yoyo:true, repeat:1 })
+      .to('#goStamp', { opacity:0, scale:2, duration:.3 }, '+=.3');
+    await gsap.fromTo('#flash', { xPercent:-100, skewX:-15, opacity:1 }, { xPercent:100, duration:.5, ease:'power2.in' }); gsap.set('#flash', { opacity:0 });
+  }
+  beginGame();
+}
+
 function resetLobby(){
   gsap.set('#me', { y:0, rotation:0, scale:1 }); gsap.set('#stampOk', { opacity:0 });
-  $('#face').textContent = S.avatar;
+  $('#face').innerHTML = Icons.avatar(S.avatar);
   if (idleTl) idleTl.restart(); else startIdle();
-  say('Back for more? Respect. 💪');
+  say('Back for more? Respect.');
 }
 
 /* =====================================================================
@@ -768,7 +893,7 @@ async function warp(i){
   w.className = era.key; w.style.display = 'flex';
   const fx = w.querySelector('.fx');
   fx.innerHTML = era.key === 'present' ? '<div class="slab"></div><div class="slab"></div><div class="slab"></div>' : era.key === 'future' ? '<div class="grid"></div><div class="scan"></div>' : '';
-  $('#warpIcon').textContent = era.icon;
+  $('#warpIcon').innerHTML = Icons.svg(era.icon);
   $('#warpBadge').textContent = `ERA ${i+1}/3 · ${era.name.toUpperCase()}`;
   $('#warpIntro').textContent = era.intro;
   const digits = buildDigits(prevYear, era.year);
@@ -811,7 +936,7 @@ async function playEra(i){
   S.era = i; const era = ERAS[i];
   setEra(era.key);
   document.body.classList.add('playing');
-  $('#hudOutfit').textContent = era.outfit;
+  $('#hudOutfit').innerHTML = Icons.svg(era.outfit);
   $('#hudEra').textContent = `${era.key === 'present' ? 'Today' : era.year} · ${era.name}`;
   show('s-play');
   $('#answers').innerHTML = ''; $('#qText').textContent = ''; $('#fb').className = ''; $('#timer').innerHTML = '';
@@ -876,7 +1001,7 @@ async function playStage(j){
   gsap.set('#nextBtn', { opacity:0 });
   buildTimer(); renderTimer(DURATION);
   S.opts = shuffle(sc.options);
-  $('#answers').innerHTML = S.opts.map((o, i) => `<button class="ans" data-i="${i}"><span class="lbl">${'ABC'[i]}</span><span class="txt">${esc(o.t)}</span><span class="x">❌</span></button>`).join('');
+  $('#answers').innerHTML = S.opts.map((o, i) => `<button class="ans" data-i="${i}"><span class="lbl">${'ABC'[i]}</span><span class="txt">${esc(o.t)}</span><span class="x">${Icons.svg('xmark')}</span></button>`).join('');
   $('#answers').querySelectorAll('.ans').forEach(b => b.onclick = () => choose(+b.dataset.i));
   gsap.set('.q-area, #answers, .meta', { opacity:1, y:0 });
   gsap.fromTo('.meta', { opacity:0, y:-10 }, { opacity:1, y:0, duration:.35 });
@@ -914,7 +1039,7 @@ function eraBestEffect(btn){
       onStart(){ const r = btn.getBoundingClientRect(); st.style.left = (r.right - 190) + 'px'; st.style.top = (r.top - 18) + 'px'; },
       onComplete(){ Sound.play('stamp'); vibrate(40); gsap.fromTo(btn, { x:-4 }, { x:0, duration:.3, ease:'elastic.out(1.5,.2)' }); } });
   } else if (k === 'present') {
-    $('#notifText').textContent = ['Great answer! 👏','That was a strong move.','You\'re in the top candidates.'][S.stage];
+    $('#notifText').textContent = ['Great answer!','That was a strong move.','You\'re in the top candidates.'][S.stage];
     gsap.timeline().fromTo('#notif', { yPercent:-160 }, { yPercent:0, duration:.5, ease:'back.out(1.6)', onStart:()=>Sound.play('pop') })
       .to('#notif', { yPercent:-160, duration:.4, ease:'power2.in' }, '+=1.6');
   } else {
@@ -947,7 +1072,7 @@ function choose(i){
   if (kind === 'best') { S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak); } else { S.streak = 0; document.body.classList.remove('onfire'); }
 
   // feedback panel content
-  $('#fbIcon').textContent = { best:'✅', ok:'⚠️', bad:'❌' }[kind];
+  $('#fbIcon').innerHTML = Icons.svg({ best:'check', ok:'alert', bad:'xmark' }[kind]);
   $('#fbTitle').textContent = !o ? 'Time\'s up!' : { best:'Best move!', ok:'Not bad…', bad:'Ouch!' }[kind];
   $('#fbPts').textContent = pts ? '+' + pts : '0 pts';
   $('#fbWhy').textContent = o ? o.why : 'Recruiters don\'t wait forever. Decide faster next time!';
@@ -989,6 +1114,8 @@ function choose(i){
     if (chosen && !RM) gsap.to(chosen.querySelector('.x'), { scale:1, duration:.35, ease:'back.out(3)', delay:.2 });
   }
   if (pts) setTimeout(() => countScore(S.score), 350);
+  if (S.counted) api('/api/game', { action:'progress', id:playerId, name:S.name, avatar:S.avatar, score:S.score, step:S.era * 3 + S.stage + 1,
+    timeMs:Math.round(S.timeMs), streak:S.streak, best:S.bestStreak, last:pts }).catch(() => {});
 }
 
 $('#nextBtn').onclick = async () => {
@@ -1018,8 +1145,8 @@ async function finish(){
 
 function badgeFor(){
   const max = Math.max(...S.eraScores);
-  if (S.score === 90) return ['🏆','Time-Travel Legend'];
-  if (max === 0) return ['🧳','Brave Time Traveller'];
+  if (S.score === 90) return ['trophy','Time-Travel Legend'];
+  if (max === 0) return ['briefcase','Brave Time Traveller'];
   const i = S.eraScores.indexOf(max);
   return [ERAS[i].icon, 'Master of ' + ERAS[i].name.replace('The ', 'the ')];
 }
@@ -1032,25 +1159,25 @@ async function reveal(result, submitting){
   stamp.textContent = result; vis.innerHTML = ''; msg.innerHTML = '';
   gsap.set([stamp, msg, '#goldBadge'], { opacity:0 }); gsap.set('#shareCard, #rankLine, #retry, #resNote', { opacity:0 });
 
-  $('#cardFace').textContent = S.avatar; $('#cardName').textContent = S.name;
-  $('#cardSub').textContent = `${(S.timeMs / 1000).toFixed(1)} s total` + (S.bestStreak > 1 ? ` · best streak ${S.bestStreak} 🔥` : '');
+  $('#cardFace').innerHTML = Icons.avatar(S.avatar); $('#cardName').textContent = S.name;
+  $('#cardSub').innerHTML = `${(S.timeMs / 1000).toFixed(1)} s total` + (S.bestStreak > 1 ? ` · best streak ${S.bestStreak} ${Icons.svg('flame')}` : '');
   $('#cardScore').textContent = '0';
-  $('#bars').innerHTML = ERAS.map((e, k) => `<div class="bar-row"><span class="nm">${e.icon} ${e.key === 'present' ? 'Today' : e.year}</span><div class="trk"><div class="fill"></div></div><span class="v">${S.eraScores[k]}/30</span></div>`).join('');
-  const [bi, bn] = badgeFor(); $('#badgeIcon').textContent = bi; $('#badgeName').textContent = bn;
+  $('#bars').innerHTML = ERAS.map((e, k) => `<div class="bar-row"><span class="nm">${Icons.svg(e.icon)} ${e.key === 'present' ? 'Today' : e.year}</span><div class="trk"><div class="fill"></div></div><span class="v">${S.eraScores[k]}/30</span></div>`).join('');
+  const [bi, bn] = badgeFor(); $('#badgeIcon').innerHTML = Icons.svg(bi); $('#badgeName').textContent = bn;
   $('#cardDate').textContent = new Date().toLocaleDateString();
-  $('#resNote').textContent = S.counted ? 'Your first attempt is the one on the leaderboard. 📸 Screenshot your card!' : 'Replay for fun: your first score stays on the leaderboard.';
+  $('#resNote').textContent = S.counted ? 'Your first attempt is the one on the leaderboard. Screenshot your card!' : 'Replay for fun: your first score stays on the leaderboard.';
   $('#rankLine').textContent = '';
 
   const tl = gsap.timeline();
   if (result === 'HIRED') {
-    vis.textContent = '🤝'; msg.textContent = 'Welcome aboard! You start Monday. 🎉';
+    vis.innerHTML = Icons.svg('handshake'); msg.textContent = 'Welcome aboard! You start Monday.';
     tl.fromTo(vis, { scale:0 }, { scale:1, duration:.5, ease:'back.out(2)' })
       .fromTo(stamp, { scale:4, opacity:0, rotation:-35 }, { scale:1, opacity:1, rotation:-10, duration:.3, ease:'power4.in',
         onComplete(){ Sound.play('stamp'); Sound.play('fanfare'); vibrate([60,40,120]); shakeScreen(); bigConfetti(); } })
       .fromTo('#goldBadge', { opacity:0, scale:0, rotationY:0 }, { opacity:1, scale:1, rotationY:720, duration:1.2, ease:'power3.out' }, '+=.1')
       .fromTo(msg, { y:20, opacity:0 }, { y:0, opacity:1, duration:.4 }, '-=.8');
   } else if (result === 'WAITLISTED') {
-    vis.textContent = '⏳'; msg.textContent = 'Trust the process ⏳ You\'re on the shortlist.';
+    vis.innerHTML = Icons.svg('hourglass'); msg.textContent = 'Trust the process ⏳ You\'re on the shortlist.';
     Sound.play('hmm');
     tl.fromTo(vis, { scale:0 }, { scale:1, duration:.4, ease:'back.out(2)' })
       .to(vis, { rotation:180, duration:.6, ease:'power2.inOut' }).to(vis, { rotation:360, duration:.6, ease:'power2.inOut', delay:.2 })
@@ -1058,8 +1185,8 @@ async function reveal(result, submitting){
       .fromTo(msg, { y:20, opacity:0 }, { y:0, opacity:1, duration:.4 }, '-=.1');
   } else {
     vis.innerHTML = '';
-    msg.innerHTML = '<div class="letter" id="letter">Dear candidate,<br>Not this time… try again! 💪<br><small>Every rejection is practice.</small></div>';
-    const plane = document.createElement('div'); plane.id = 'plane'; plane.textContent = '✈️'; R.querySelector('.res-hero').appendChild(plane);
+    msg.innerHTML = '<div class="letter" id="letter">Dear candidate,<br>Not this time… try again!<br><small>Every rejection is practice.</small></div>';
+    const plane = document.createElement('div'); plane.id = 'plane'; plane.innerHTML = Icons.svg('send'); R.querySelector('.res-hero').appendChild(plane);
     Sound.play('sad');
     tl.set(msg, { opacity:1 }).set('#letter', { scaleY:0, opacity:0 })
       .fromTo(plane, { x:-80, y:200, rotation:-20, opacity:1 }, { keyframes:[{ x:80, y:40, rotation:10, duration:.5 },{ x:200, y:110, rotation:35, duration:.4 },{ x:150, y:60, scale:.3, opacity:0, duration:.3 }], ease:'sine.inOut' })
@@ -1101,9 +1228,9 @@ async function postScore(payload){
   return r.json();
 }
 async function submit(result){
-  const payload = { id:playerId, name:S.name, avatar:S.avatar, score:S.score, timeMs:Math.round(S.timeMs), result };
-  localStorage.setItem('gh_done', '1');
-  localStorage.setItem('gh_pending', JSON.stringify(payload));
+  const payload = { id:playerId, name:S.name, avatar:S.avatar, score:S.score, timeMs:Math.round(S.timeMs), best:S.bestStreak, result };
+  localStorage.setItem('gh_done', S.round);
+  localStorage.setItem('gh_pending', JSON.stringify({ ...payload, ts:Date.now() }));
   for (let k = 0; k < 4; k++) {
     try {
       await postScore(payload);
@@ -1119,7 +1246,8 @@ async function submit(result){
 }
 async function flushPending(){
   const p = localStorage.getItem('gh_pending'); if (!p) return;
-  try { await postScore(JSON.parse(p)); localStorage.removeItem('gh_pending'); } catch(e){}
+  const d = JSON.parse(p); if (!d.ts || Date.now() - d.ts > 20 * 60000) return localStorage.removeItem('gh_pending');
+  try { await postScore(d); localStorage.removeItem('gh_pending'); } catch(e){}
 }
 
 $('#retry').onclick = () => {
@@ -1133,7 +1261,7 @@ $('#retry').onclick = () => {
 gsap.set('#notif', { xPercent:-50, yPercent:-160 });
 gsap.set('#holo', { xPercent:-50, yPercent:-50 });
 gsap.set('#fire', { xPercent:-50, scale:0 });
-buildLogo(); buildAvatars(); initJoin(); flushPending();
+buildLogo(); buildAvatars(); initJoin(); flushPending(); refreshState();
 </script>
 </body>
 </html>

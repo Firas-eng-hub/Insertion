@@ -5,17 +5,21 @@ through **3 eras × 3 stages** (1985 → today → 2040; before, during and afte
 That makes 9 decisions with a 20-second timer each. At the end every student gets **HIRED**,
 **WAITLISTED** or **REJECTED**, and a live leaderboard on the projector shows the whole class.
 
-| Path     | Who        | What                                                         |
-|----------|------------|--------------------------------------------------------------|
-| `/`      | Phones     | Join → era intros → 9 scenarios with feedback → result card  |
-| `/board` | Projector  | QR code, live top 10, 🟢🟡🔴 counters, "just got HIRED" toasts |
+| Path         | Who               | What                                                              |
+|--------------|-------------------|-------------------------------------------------------------------|
+| `/`          | Phones            | Join → waiting room → era intros → 9 scenarios → result card      |
+| `/dashboard` | PC / projector (1920×1080) | Waiting room with QR → live "career ladder" race → podium |
+
+`/board` redirects to `/dashboard`.
 
 ## Files
 
 ```
 index.html      game (HTML + CSS + vanilla JS; scenarios are the ERAS array at the top of the script)
-board.html      projector leaderboard with the QR code
-api/score.js    Vercel serverless function (Upstash Redis over REST, no npm dependencies)
+dashboard.html  host dashboard for the PC: waiting room + QR, live ranking race, podium
+api/game.js     game phases (open/lobby/playing/ended), joining, live progress after each answer
+api/score.js    final scores (first attempt per game only)
+api/_store.js   shared Upstash Redis helper (REST, no npm dependencies; in-memory fallback locally)
 scripts/dev.mjs local preview server (no Vercel needed)
 vercel.json     clean URLs (/board) and no-cache API
 ```
@@ -26,14 +30,18 @@ Best answer +10, OK +5, bad or timer runs out 0. 75–90 🟢 HIRED, 50–74 �
 Ties go to the faster total time. The result is always recomputed on the server.
 
 Fair play: the answer order is shuffled for every student, there is a 20 s timer, and only the
-**first attempt** counts. That is enforced in the browser (localStorage) and on the server (`HSETNX`
+**first attempt in each game** counts. That is enforced in the browser (localStorage) and on the server (`HSETNX`
 on the player id). Replays work, they just don't touch the board.
 
 ## API
 
 - `GET /api/score` returns `{ players, counts, total }`, sorted by score then time
 - `POST /api/score` with `{ id, name, avatar, score, timeMs }` saves the first attempt
-- `POST /api/score?reset=KEY` clears the board (KEY must equal `RESET_KEY`)
+- `POST /api/score?reset=KEY` clears everything and returns to free play (KEY must equal `RESET_KEY`)
+- `GET /api/game` returns the phase and all players with live progress; `POST /api/game` takes
+  `join`, `progress` and the host actions `lobby`, `start`, `end`, `open` (with `key`)
+
+Without the dashboard (free play) phones start immediately, as before.
 
 ## Deploy on Vercel
 
@@ -41,7 +49,7 @@ on the player id). Replays work, they just don't touch the board.
 2. **Storage → Marketplace → Upstash (Redis)**: create a free database and connect it to the project.
    This sets `KV_REST_API_URL` / `KV_REST_API_TOKEN` automatically (`UPSTASH_REDIS_REST_*` also works).
 3. **Settings → Environment Variables**: add `RESET_KEY` (any secret word).
-4. Redeploy. Open `https://<your-app>.vercel.app/board` and the QR code points at your deployment.
+4. Redeploy. Open `https://<your-app>.vercel.app/dashboard`. The QR code points at your deployment.
 
 Without the Redis variables, the API falls back to in-memory storage. That is fine locally, but on
 Vercel scores would get lost between function instances.
@@ -52,15 +60,21 @@ Vercel scores would get lost between function instances.
 RESET_KEY=test npm run dev
 ```
 
-Then open http://localhost:3000 (game) and http://localhost:3000/board (board). To try it on a
+Then open http://localhost:3000 (game) and http://localhost:3000/dashboard (host key: `test`). To try it on a
 phone, use your computer's LAN IP instead of localhost.
 
-## In class
+## In class (dashboard flow)
 
-1. Before class: open `/board`, click **Reset board** (bottom right) and enter your `RESET_KEY`.
-2. End of the presentation: put `/board` on the projector so everyone can scan the QR code.
-3. About 5 minutes of play while the board fills up live.
-4. Announce the top 3, then link back to the slides: **Past** = preparation and formality,
+1. Open `/dashboard` on the PC (full screen, F11). Click 🔑 once and enter your `RESET_KEY`.
+2. Click **🚪 Open the waiting room** (or **🔄 New game** from the podium). This clears the last game.
+3. Students scan the QR code, pick an avatar and type their name. Their phones show "You're in!" and
+   they pop into the waiting room on the big screen.
+4. Click **🚀 Start the job hunt**: every phone starts at the same moment and the dashboard switches
+   to the live **career ladder**. Each avatar climbs from Intern 🧃 to CEO 👑 after every answer,
+   with live commentary ("🔥 Amira is ON FIRE!", "🙈 Leo chose… poorly"), lead changes and HIRED toasts.
+5. When everyone is done, click **🏁 Reveal the podium**: drum roll, podium for the top 3, and funny
+   awards (speed demon, streak master, scenic route, bravest attempt).
+6. Link back to the slides: **Past** = preparation and formality,
    **Present** = test your setup and keep going, **Future** = AI as a coach, not a replacement.
 
 ## Design notes
