@@ -126,9 +126,14 @@ to the second (inside your file) where its big moment hits. Only use music you h
    100… squeezes, the ball "resigns" at 300). Each seat shows its squeeze count, the most nervous student
    gets a sticker on the big screen and a "Most nervous" award on the podium.
 4. Click **🚀 Start the job hunt**: every phone starts at the same moment and the dashboard switches
-   to the live **career ladder**. Each avatar climbs from Intern 🧃 to CEO 👑 after every answer,
+   to the live **career ladder**. Nobody can play before you press it: the server only accepts answers and
+   scores for the game you started, and a phone still on an older game (or a reset board) is sent back to the
+   waiting room. Each avatar climbs from Intern 🧃 to CEO 👑 after every answer,
    with live commentary ("🔥 Amira is ON FIRE!", "🙈 Leo chose… poorly"), lead changes and HIRED toasts.
-5. When everyone is done, click **🏁 Reveal the podium**: drum roll, podium for the top 3, and funny
+5. Click **🏁 Reveal the podium** whenever you like: the game ends on **every phone** at once. Students still
+   playing are stopped (their score so far counts), and every phone shows "The recruiter has decided! Look at the
+   big screen". About 19 s later, once the big screen has crowned #1, phones show the winner and the student's own rank,
+   then a button to their result card. On the big screen: drum roll, podium for the top 3, and funny
    awards (speed demon, streak master, scenic route, bravest attempt).
 6. Link back to the slides: **Past** = preparation and formality,
    **Present** = test your setup and keep going, **Future** = AI as a coach, not a replacement.
@@ -141,7 +146,8 @@ anyone else, and the traffic is tiny (a few requests per second). Before class:
 - **Upstash Redis must be connected.** If it isn't, the dashboard shows a red **DATABASE NOT CONNECTED**
   banner. Without it, each Vercel server instance keeps its own players and the class gets split up.
 - **Database use:** phones in the waiting room check in every 2–3 s, one Redis round-trip each (3 commands).
-  A session with 30 students (5 min waiting + the game + the podium) is roughly 12,000 Redis commands,
+  During the game each phone also checks every 4–6 s whether the host revealed the podium.
+  A session with 30 students (5 min waiting + the game + the podium) is roughly 15,000 Redis commands,
   mostly from the waiting room: start the game soon after everyone has joined to keep it low. Check your
   Upstash plan's monthly allowance if you run many classes.
 - **Big screen:** the waiting room shows every seat up to 28, switches to compact seats up to 40, then

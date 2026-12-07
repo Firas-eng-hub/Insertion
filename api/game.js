@@ -81,6 +81,10 @@ export default async function handler(req, res) {
     if (action === 'progress') {
       const score = Number(body.score), step = Number(body.step), timeMs = Math.round(Number(body.timeMs));
       if (!validScore(score) || !Number.isInteger(step) || step < 1 || step > 9 || score > step * 10) return res.status(400).json({ error: 'Invalid progress' });
+      // Only while the host's game is running, and only for that game: a phone still playing an old round
+      // (or an old cached page) can never put anyone on the board before the host presses Start.
+      const state = await getState();
+      if (state.phase !== 'playing' || (body.round && body.round !== state.round)) return res.status(409).json({ error: 'Not playing', state });
       let player = await getPlayer(body.id);
       if (!player) { if (!cleanName(body.name)) return res.status(400).json({ error: 'Name required' }); player = newPlayer(body); }
       if (player.done || step <= player.step) return res.status(200).json({ ok: true, ignored: true });
