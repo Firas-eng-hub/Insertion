@@ -1002,7 +1002,7 @@ function beginGame(){
 /* ---------- waiting room: phones wait until the host presses Start on the dashboard ---------- */
 const DOING = ['Straightening tie…','Practising a firm handshake','Pretending to read the company website','Checking teeth for spinach',
   'Rehearsing "my biggest weakness"…','Googling "how to look confident"','Stretching typing fingers','Breathing in… breathing out…','Warming up for the class crossword…'];
-let wrPoll = 0, wrDoingT = 0, wrTl = null, lastCount = 0;
+let wrPoll = 0, wrGen = 0, wrDoingT = 0, wrTl = null, lastCount = 0;
 function enterWaitingRoom(){
   show('s-lobby');
   $('#wrFace').innerHTML = Icons.avatar(S.avatar); $('#wrName').textContent = S.name;
@@ -1019,7 +1019,7 @@ function enterWaitingRoom(){
       .fromTo('#wrZz', { opacity:0, y:0, x:0, scale:.6 }, { opacity:1, y:-30, x:12, scale:1.4, duration:1.2, ease:'sine.out' }, 0)
       .to('#wrZz', { opacity:0, duration:.3 }, .9);
   }
-  clearInterval(wrPoll); lastCount = 0;
+  clearTimeout(wrPoll); wrGen++; lastCount = 0;
   const tick = async () => {
     try {
       const d = await api('/api/game?lite=1&id=' + encodeURIComponent(playerId), null, 4000);
@@ -1029,10 +1029,13 @@ function enterWaitingRoom(){
       if (d.state.phase !== 'lobby') { S.round = d.state.round; S.counted = !alreadyPlayed(); leaveWaitingRoom(); }
     } catch(e){}
   };
-  tick(); wrPoll = setInterval(tick, 1500);
+  // Every ~2.5 s with jitter, so 30 phones don't all hit the server at the same instant.
+  const gen = wrGen;
+  const loop = async () => { await tick(); if (gen === wrGen) wrPoll = setTimeout(loop, 2000 + Math.random() * 1000); };
+  wrPoll = setTimeout(loop, 0);
 }
 async function leaveWaitingRoom(){
-  clearInterval(wrPoll); clearInterval(wrDoingT); if (wrTl) wrTl.kill();
+  clearTimeout(wrPoll); wrGen++; clearInterval(wrDoingT); if (wrTl) wrTl.kill();
   vibrate([60,40,60]); Sound.play('fanfare');
   if (!RM) {
     await gsap.timeline()
@@ -1046,7 +1049,7 @@ async function leaveWaitingRoom(){
 }
 
 function kicked(){
-  clearInterval(wrPoll); clearInterval(wrDoingT); if (wrTl) wrTl.kill();
+  clearTimeout(wrPoll); wrGen++; clearInterval(wrDoingT); if (wrTl) wrTl.kill();
   vibrate([80,40,80]); Sound.play('buzz');
   $('#joinHint').innerHTML = '<b>The host removed you from the waiting room.</b> Check your name and join again.';
   show('s-join'); setEra('lobby'); resetLobby();

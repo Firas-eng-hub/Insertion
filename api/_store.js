@@ -11,6 +11,8 @@ export const validWord = (w) => typeof w === 'string' && /^w[1-9]$/.test(w);
 
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// true when no Upstash database is connected: fine on your laptop, NOT on Vercel (each server instance would keep its own players).
+export const usingMemory = !URL_ || !TOKEN;
 const mem = (globalThis.__getHiredMem ||= { kv: new Map(), h: new Map() });
 
 function memCmd([op, key, ...a]) {
@@ -42,10 +44,23 @@ export async function redis(...command) {
   return data.result;
 }
 
+// Several commands in ONE HTTP round-trip (Upstash REST /pipeline). Returns the results in order.
+export async function pipeline(commands) {
+  if (!URL_ || !TOKEN) return commands.map(memCmd);
+  const r = await fetch(URL_.replace(/\/$/, '') + '/pipeline', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(commands),
+  });
+  const data = await r.json();
+  if (!r.ok || !Array.isArray(data)) throw new Error(data?.error || `Redis HTTP ${r.status}`);
+  return data.map((d) => { if (d.error) throw new Error(d.error); return d.result; });
+}
+
+export const parseState = (raw) => { try { return raw ? JSON.parse(raw) : DEFAULT_STATE; } catch { return DEFAULT_STATE; } };
 export const DEFAULT_STATE = { phase: 'open', round: 'default' };
 export async function getState() {
-  const raw = await redis('GET', KEYS.state);
-  try { return raw ? JSON.parse(raw) : DEFAULT_STATE; } catch { return DEFAULT_STATE; }
+  return parseState(await redis('GET', KEYS.state));
 }
 export const setState = (s) => redis('SET', KEYS.state, JSON.stringify(s));
 

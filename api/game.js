@@ -1,7 +1,7 @@
 // Game flow shared by the phones and the PC dashboard.
 //
 // GET  /api/game?lite=1&id=ID  → { state, count, here }  (phones in the waiting room; here=false once removed)
-// GET  /api/game         → { state, players, counts }  (dashboard)
+// GET  /api/game         → { state, players, counts, storage }  (dashboard; storage 'memory' = no database connected)
 // POST /api/game  { action:'join', id, name, avatar }
 // POST /api/game  { action:'progress', id, name, avatar, score, step, timeMs, streak, best, last, word? }  (word = crossword id solved)
 // POST /api/game  { action:'check'|'lobby'|'start'|'end'|'open', key }   (host only, key = RESET_KEY)
@@ -10,7 +10,7 @@
 // Phases: open (free play, phones start instantly) → lobby (phones wait) → playing → ended.
 import {
   KEYS, redis, getState, setState, getPlayer, putPlayer, allPlayers, newPlayer, publicPlayer, counts,
-  cleanName, validId, validScore, readBody, newRound, MAX_TIME, validWord,
+  cleanName, validId, validScore, readBody, newRound, MAX_TIME, validWord, pipeline, parseState, usingMemory,
 } from './_store.js';
 
 export default async function handler(req, res) {
@@ -19,17 +19,19 @@ export default async function handler(req, res) {
     const url = new URL(req.url, 'http://localhost');
 
     if (req.method === 'GET') {
-      const state = await getState();
       if (url.searchParams.has('lite')) {
+        // Waiting-room poll: state + count (+ "am I still here?") in a single Redis round-trip.
         const id = url.searchParams.get('id');
-        const [count, here] = await Promise.all([
-          redis('HLEN', KEYS.players),
-          validId(id) ? redis('HEXISTS', KEYS.players, id) : null,
-        ]);
-        return res.status(200).json({ state, count, ...(here === null ? {} : { here: here === 1 }) });
+        const cmds = [['GET', KEYS.state], ['HLEN', KEYS.players]];
+        if (validId(id)) cmds.push(['HEXISTS', KEYS.players, id]);
+        const [raw, count, here] = await pipeline(cmds);
+        return res.status(200).json({ state: parseState(raw), count, ...(here === undefined ? {} : { here: here === 1 }) });
       }
-      const players = await allPlayers();
-      return res.status(200).json({ state, players: players.map(publicPlayer), counts: counts(players), total: players.length });
+      const [state, players] = await Promise.all([getState(), allPlayers()]);
+      return res.status(200).json({
+        state, players: players.map(publicPlayer), counts: counts(players), total: players.length,
+        storage: usingMemory ? 'memory' : 'redis',
+      });
     }
 
     if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Method not allowed' }); }
@@ -41,7 +43,7 @@ export default async function handler(req, res) {
     if (['check', 'lobby', 'start', 'end', 'open', 'kick'].includes(action)) {
       if (!process.env.RESET_KEY || body.key !== process.env.RESET_KEY) return res.status(403).json({ error: 'Wrong host key' });
       const state = await getState();
-      if (action === 'check') return res.status(200).json({ ok: true, state });
+      if (action === 'check') return res.status(200).json({ ok: true, state, storage: usingMemory ? 'memory' : 'redis' });
       if (action === 'kick') {
         if (!validId(body.id)) return res.status(400).json({ error: 'Invalid id' });
         await redis('HDEL', KEYS.players, body.id);

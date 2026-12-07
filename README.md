@@ -115,6 +115,23 @@ To use your own tracks, add any of these MP3 files at the project root (next to 
 6. Link back to the slides: **Past** = preparation and formality,
    **Present** = test your setup and keep going, **Future** = AI as a coach, not a replacement.
 
+## Running a class of 30
+
+Yes, 30 phones at once is fine. Each student is a separate field in one Redis hash, so nobody overwrites
+anyone else, and the traffic is tiny (a few requests per second). Before class:
+
+- **Upstash Redis must be connected.** If it isn't, the dashboard shows a red **DATABASE NOT CONNECTED**
+  banner. Without it, each Vercel server instance keeps its own players and the class gets split up.
+- **Database use:** phones in the waiting room check in every 2–3 s, one Redis round-trip each (3 commands).
+  A session with 30 students (5 min waiting + the game + the podium) is roughly 12,000 Redis commands,
+  mostly from the waiting room: start the game soon after everyone has joined to keep it low. Check your
+  Upstash plan's monthly allowance if you run many classes.
+- **Big screen:** the waiting room shows every seat up to 28, switches to compact seats up to 40, then
+  shows "+N more in the corridor". The race shows the top 10 lanes and "+N more climbing" for the rest
+  (each student still sees their own score and rank on their phone).
+- **Network:** school Wi-Fi or mobile data both work; a student who loses signal keeps playing, and their next
+  answer sends their full score again.
+
 ## Design notes
 
 - The landing page is a comic game-show set: rotating sunburst, a "HIRED!" rubber stamp that slams
