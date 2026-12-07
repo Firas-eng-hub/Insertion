@@ -109,10 +109,11 @@ and the music starts. The speaker button mutes everything.
 To use your own tracks, add any of these MP3 files at the project root (next to `index.html`) and redeploy:
 `lobby-music.mp3`, `race-music.mp3`, `podium-music.mp3`. A missing file just falls back to the built-in loop.
 
-**Your own reveal song** (for example a "walk-out" song like *Legends Never Die*): save it as `podium-music.mp3`.
-It starts the moment **AND THE JOB GOES TO…** drops and plays through the whole podium reveal (the built-in
-drum roll is skipped so it doesn't clash). To start on the chorus, set `PODIUM_SONG_START` (in seconds) near the
-top of the music section in `dashboard.html`. Use a song you have the right to play; it is not included here.
+**Reveal song:** `podium-music.mp3` is a 43 s clip of *Legends Never Die* (0:45 → 1:28 of the song: the build-up and
+the first chorus). It starts the moment **AND THE JOB GOES TO…** drops (the built-in drum roll is skipped), 3rd and 2nd
+place come out during the build-up, and the reveal is paced so the **#1 name rises exactly on the chorus drop**.
+To use another song, replace the file and set `PODIUM_SONG.peak` near the top of the music section in `dashboard.html`
+to the second (inside your file) where its big moment hits. Only use music you have the right to play.
 
 ## In class (dashboard flow)
 

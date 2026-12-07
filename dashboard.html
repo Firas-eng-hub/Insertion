@@ -444,10 +444,11 @@ const TRACKS = {
     let t = 0; mel.forEach(([n, d]) => { if (n) { Sound.tone(N[n], d * b * .9, 'triangle', .09, t, out); Sound.tone(N[n] * 2, d * b * .5, 'sine', .02, t, out); } t += d * b; }); } },
 };
 const Music = { name:'', audio:null, bus:null, timer:0, missing:{}, custom:{} };
-/* Your own podium song (e.g. the class's favourite "walk-out" song): save it as podium-music.mp3 next to index.html.
-   It starts the moment "AND THE JOB GOES TO…" drops and plays through the whole reveal.
-   PODIUM_SONG_START: seconds to skip at the beginning (e.g. 38 to start right on the chorus). */
-const PODIUM_SONG_START = 0;
+/* Your own podium song: save it as podium-music.mp3 next to index.html (we use a 43 s clip of
+   "Legends Never Die", 0:45 → 1:28). It starts the moment "AND THE JOB GOES TO…" drops, and the reveal is
+   paced so the #1 name rises exactly on the peak.
+   PODIUM_SONG.peak: seconds into podium-music.mp3 where the chorus drops (17.0 = 1:02 in the full song). */
+const PODIUM_SONG = { peak:17.0 };
 fetch('/podium-music.mp3', { method:'HEAD', cache:'no-store' }).then(r => { Music.custom.podium = r.ok && /audio|mpeg|octet/.test(r.headers.get('content-type') || ''); }).catch(() => {});
 function playMusic(name){
   if (Sound.muted || !Sound.ctx || Music.name === name) return;
@@ -459,10 +460,10 @@ function playMusic(name){
   if (Music.missing[name]) return synth();
   const a = new Audio(`/${name}-music.mp3`); a.loop = true; a.volume = 0; Music.audio = a;
   const song = name === 'podium' && Music.custom.podium;
-  if (song && PODIUM_SONG_START) a.currentTime = PODIUM_SONG_START;
-  let fell = false; const fallback = () => { if (!fell) { fell = true; synth(); } };
+  const started = () => { const f = Music.onSongStart; Music.onSongStart = null; if (f) f(); };
+  let fell = false; const fallback = () => { if (!fell) { fell = true; started(); synth(); } };
   a.addEventListener('error', fallback, { once:true });
-  a.play().then(() => gsap.to(a, { volume:song ? .9 : .55, duration:song ? .6 : 1.5 })).catch(fallback);
+  a.play().then(() => { if (song) started(); gsap.to(a, { volume:song ? .9 : .55, duration:song ? .3 : 1.5 }); }).catch(fallback);
 }
 function stopMusic(){
   Music.name = ''; clearTimeout(Music.timer);
@@ -754,7 +755,7 @@ async function showMystery(forced){
     + 'Past, present or future: every handshake, portfolio and new skill builds your <b>CAREER</b>.';
   el.classList.add('on');
   if (RM) { Sound.play('fanfare'); return; }
-  Sound.play('drum');
+  if (!(Music.custom.podium && Music.name === 'podium')) Sound.play('drum');
   gsap.fromTo(el, { opacity:0 }, { opacity:1, duration:.3 });
   gsap.set('#mysReveal .mr-s, #mysReveal .mr-h', { opacity:0 });
   await gsap.fromTo('#mysReveal .mr-t', { scale:.5, opacity:0 }, { scale:1, opacity:1, duration:.6, ease:'back.out(2)' });
@@ -802,9 +803,8 @@ async function renderPodium(){
   podiumXw = ''; $('#xwPod').innerHTML = ''; renderPodiumCrossword();
   const mysDone = Crossword.phraseLetters(classWords()).every(Boolean);
   if (RM) { gsap.set('.s1 .stamp, #xwPod', { opacity:1 }); startPodiumMusic(); podiumReady = true; if (mysDone) showMystery(false); return; }
-  const song = !!Music.custom.podium;   // your own song: it plays from the title drop, over the drum roll and the reveal
-  if (song) startPodiumMusic();
-  const tl = gsap.timeline();
+  const song = !!Music.custom.podium && !Sound.muted && !!Sound.ctx;   // your own song: the reveal is paced to it
+  const tl = gsap.timeline({ paused:song });
   // everyone hides inside their podium block and rises through a trapdoor
   gsap.set('.spot .riser', { y:(i, el) => el.offsetHeight + 110 }); gsap.set('.block', { scaleY:0 }); gsap.set('.award, #others, #newBtn, #beam', { opacity:0 });
   tl.fromTo('#pTitle', { y:-200, scale:.6 }, { y:0, scale:1, duration:.8, ease:'bounce.out' })
@@ -814,7 +814,9 @@ async function renderPodium(){
   for (const n of [3, 2, 1]) {
     const s = `.s${n}`, empty = !!document.querySelector(`${s}.vacant`);
     if (n === 1) tl.to('#beam', { opacity:1, duration:.4 }, '+=.4').fromTo('#beam', { scaleX:.2 }, { scaleX:1, duration:.6, ease:'power2.out' }, '<');
-    tl.to(`${s} .block`, { '--door':1, duration:.15, ease:'power2.in' }, n === 1 ? '+=.1' : n === 3 ? '+=.2' : '+=.6')
+    tl.addLabel('g' + n, n === 1 ? '<' : n === 3 ? '+=.2' : '+=.6');
+    if (n === 1) tl.addLabel('first', '+=.1');
+    tl.to(`${s} .block`, { '--door':1, duration:.15, ease:'power2.in' }, n === 1 ? 'first' : 'g' + n)
       .call(() => Sound.play(empty ? 'bad' : 'whoosh'))
       .fromTo(`${s} .puff i`, { x:0, y:0, scale:.2, opacity:1 },
         { x:() => gsap.utils.random(-130, 130), y:() => gsap.utils.random(-90, -10), scale:() => gsap.utils.random(.8, 1.6), opacity:0, duration:.9, ease:'power2.out', stagger:.02, immediateRender:false }, '<')
@@ -831,6 +833,17 @@ async function renderPodium(){
     .from('#xwPod .xc.on .xl', { scale:0, transformOrigin:'50% 50%', duration:.3, stagger:.02, ease:'back.out(3)' }, '-=.1')
     .to('#newBtn', { opacity:1, duration:.4 })
     .call(() => { podiumReady = true; if (mysDone && !mysRevealed) showMystery(false); }, null, '+=2.5');
+  if (song) {
+    // stretch the suspense so the #1 trapdoor opens on the chorus drop: 40% before 3rd, 30% before 2nd, 30% before 1st
+    const extra = Math.max(0, PODIUM_SONG.peak - tl.labels.first);
+    tl.shiftChildren(extra * .3, true, tl.labels.g1 - .001);
+    tl.shiftChildren(extra * .3, true, tl.labels.g2 - .001);
+    tl.shiftChildren(extra * .4, true, tl.labels.g3 - .001);
+    tl.to('#pTitle', { scale:1.05, duration:.4, yoyo:true, repeat:Math.max(1, Math.floor(extra * .4 / .4)), ease:'sine.inOut' }, 2.3);
+    let go = false; const play = () => { if (!go) { go = true; tl.play(0); } };
+    Music.onSongStart = play; setTimeout(play, 2500);   // never wait more than 2.5 s for the audio
+    startPodiumMusic();
+  }
   gsap.to('#beam', { rotation:3, duration:2.4, yoyo:true, repeat:-1, ease:'sine.inOut', delay:6 });
   gsap.to('.s1 .crown', { y:-10, rotation:8, duration:.8, yoyo:true, repeat:-1, ease:'sine.inOut', delay:6 });
 }
