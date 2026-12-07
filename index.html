@@ -284,6 +284,51 @@ body.era-past .tl{background:#fbf5e6;border-radius:3px}
 .xw-grid{display:flex;justify-content:center}
 .xw-grid svg{max-width:100%;height:auto}
 .xw-note{margin-top:10px;font-size:14px;line-height:1.4;text-align:center;opacity:.9}
+.xw-head .xw-count{margin-left:auto;font-size:14px;opacity:.85}
+.xw-key{display:flex;justify-content:center;gap:12px;margin-top:8px;font-size:12px;font-weight:700;opacity:.85}
+.xw-key span{display:flex;align-items:center;gap:5px}
+.xw-key i{width:12px;height:12px;border-radius:3px;border:1.5px solid #111;display:inline-block}
+.xw-key .k-me{background:#FFE58A}.xw-key .k-cl{background:#d9f7e3}.xw-key .k-ring{border:2px solid #E8402F;border-radius:50%;background:transparent}
+/* mystery word strip */
+.mys{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:12px;flex-wrap:wrap}
+.mys .ml{width:100%;text-align:center;font-family:'Bowlby One',var(--ft);font-size:12px;letter-spacing:.12em;opacity:.8;margin-bottom:2px}
+.mys i{position:relative;width:36px;height:42px;border-radius:9px;border:2.5px dashed rgba(255,255,255,.5);display:grid;place-items:center;font-style:normal;
+  font-family:'Bowlby One',var(--ft);font-size:22px;color:rgba(255,255,255,.55)}
+.mys i sub{position:absolute;right:3px;bottom:1px;font-family:Inter,sans-serif;font-size:9px;font-weight:900;color:#E8402F}
+.mys i.on{border:2.5px solid #111;background:#fff;color:#111;box-shadow:0 3px 0 #111}
+.mys.done i{background:#FFE58A}
+.mys .solved{width:100%;text-align:center;font-weight:900;font-size:14px;margin-top:6px;color:#FFE58A}
+.bonus-btn{margin:12px auto 0;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;border:2.5px solid #111;
+  background:#FFE58A;color:#111;font-weight:900;font-size:16px;box-shadow:0 4px 0 #111;padding:8px 14px;line-height:1.2}
+.bonus-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #111}
+.bonus-btn small{display:block;font-weight:700;font-size:12px;opacity:.75}
+.bonus-btn[hidden]{display:none}
+/* bonus sheet */
+#bonus{position:fixed;inset:0;z-index:80;background:#1e1b4b;color:#fff;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 18px 28px;display:none;flex-direction:column;gap:14px;
+  --ink:#fff;--muted:rgba(255,255,255,.7);--accent:#facc15;--card:rgba(255,255,255,.1);--card-ink:#fff;--line:rgba(255,255,255,.3)}
+#bonus.on{display:flex}
+.bn-top{display:flex;align-items:flex-start;gap:12px}
+.bn-top b{display:block;font-family:'Bowlby One',var(--ft);font-size:24px;color:#FFE58A}
+.bn-top span{font-size:13px;font-weight:700;opacity:.8}
+.bn-x{margin-left:auto;flex:none;height:40px;padding:0 16px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;font-weight:900;font-size:15px}
+.bn-pick{text-align:center;font-family:'Bowlby One',var(--ft);font-size:13px;letter-spacing:.08em;opacity:.85;display:flex;flex-direction:column;gap:2px}
+.bn-pick span{font-family:Inter,sans-serif;font-size:11px;font-weight:700;letter-spacing:0;display:flex;gap:5px;align-items:center;justify-content:center}
+.bn-pick .k-ring{width:10px;height:10px;border:2px solid #E8402F;border-radius:50%;display:inline-block}
+#bonus .mys{margin-top:0}
+#bonus .mys i{width:32px;height:38px;font-size:19px}
+.bn-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.bn-chip{min-height:36px;padding:4px 11px;border-radius:99px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;gap:6px}
+.bn-chip.need{border-color:#FFE58A}
+.bn-chip.need::after{content:"needed";font-size:10px;font-weight:900;background:#E8402F;color:#fff;border-radius:99px;padding:1px 6px}
+.bn-chip.sel{background:#FFE58A;color:#111;border-color:#FFE58A}
+.bn-chip.got{opacity:.45;text-decoration:line-through;background:transparent}
+.bn-chip.mysw::before{content:"";width:12px;height:12px;border:2.5px solid #E8402F;border-radius:50%;flex:none}
+.bn-chip.mysw.sel::before{border-color:#c2261a}
+.bn-chip.got::after{display:none}
+.bn-msg{min-height:22px;text-align:center;font-weight:900;font-size:17px;line-height:1.3}
+.bn-msg.new{color:#4ade80}.bn-msg.old{color:#FFE58A}
+.bn-done{text-align:center;padding:20px 6px;font-weight:800;font-size:17px;line-height:1.4}
+.bn-done .ic{font-size:54px;display:block;margin-bottom:8px}
 /* retry button on the result screen */
 .cta{height:64px;border-radius:20px;font-weight:800;font-size:20px;color:#1e1b4b;background:linear-gradient(90deg,#facc15,#fb923c,#f472b6,#fb923c,#facc15);background-size:200% 100%;
   box-shadow:0 10px 30px rgba(244,114,182,.45);animation:pulse 1.8s ease-in-out infinite,shine 5s ease-in-out infinite}
@@ -622,11 +667,28 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
       <div class="badge" id="badge"><span class="bi" id="badgeIcon"></span><div><small>Badge earned</small><span id="badgeName"></span></div></div>
       <div class="card-foot"><span>GET HIRED · 1985 → 2040</span><span id="cardDate"></span></div>
     </div>
-    <div class="card xw-card" id="xwCard"><div class="xw-head"><i data-icon="sparkle"></i> CLASS CROSSWORD</div><div class="xw-grid" id="xwGrid"></div><p class="xw-note" id="xwNote"></p></div>
+    <div class="card xw-card" id="xwCard">
+      <div class="xw-head"><i data-icon="sparkle"></i> CLASS CROSSWORD <span class="xw-count" id="xwCount"></span></div>
+      <div class="xw-grid" id="xwGrid"></div>
+      <div class="xw-key"><span><i class="k-me"></i>Your words</span><span><i class="k-cl"></i>Classmates</span><span><i class="k-ring"></i>Mystery letter</span></div>
+      <div class="mys" id="xwMys"></div>
+      <p class="xw-note" id="xwNote"></p>
+      <button class="bonus-btn" id="bonusBtn"><i data-icon="sparkle"></i> <span id="bonusTxt">Try bonus words</span></button>
+    </div>
     <div id="rankLine"></div>
     <button class="cta" id="retry"><i data-icon="refresh"></i> Play again</button>
     <p class="res-note" id="resNote"></p>
   </section>
+</div>
+
+<!-- BONUS WORDS (after the game: no points, fills the class crossword) -->
+<div id="bonus" aria-hidden="true">
+  <div class="bn-top"><div><b>BONUS WORDS</b><span>No points. Every word you crack fills the class crossword.</span></div><button class="bn-x" id="bnClose">Done</button></div>
+  <div class="mys" id="bnMys"></div>
+  <div id="bnPlay"></div>
+  <div class="bn-msg" id="bnMsg" aria-live="polite"></div>
+  <div class="bn-pick">Pick another word <span><i class="k-ring"></i> hides a mystery letter</span></div>
+  <div class="bn-chips" id="bnChips"></div>
 </div>
 
 <div id="warp"><div class="fx"></div><div class="era-icon" id="warpIcon"></div><div class="year" id="warpYear"></div><div class="era-badge" id="warpBadge"></div><div class="era-intro" id="warpIntro"></div></div>
@@ -1446,25 +1508,26 @@ function renderOrder(sc, box){
 }
 
 /* ---------- format: word tiles (fills the class crossword) ---------- */
-function renderTiles(sc, box){
-  const w = Crossword.byId[sc.word], word = w.word, n = word.length, slots = Array(n).fill(null);
+/* The tile puzzle itself, shared by the game question and the bonus round.
+   o.locked(): true to ignore taps; o.onRight(slotsBox, slotEls); o.onHint(); o.hintLabel / o.hintDone (button text) */
+function tilePuzzle(box, w, o){
+  const word = w.word, n = word.length, slots = Array(n).fill(null);
   const decoys = [...'BDGMRSTLNEO'].filter(c => !word.includes(c)).sort(() => Math.random() - .5).slice(0, 2);
   const letters = shuffle([...word, ...decoys]);
   box.innerHTML = `<div class="tiles"><div class="clue">${Icons.svg('sparkle')}<span>${esc(w.clue)} <small>(${n} letters)</small></span></div>
     <div class="slots" style="--n:${n}">${Array.from({ length:n }, (_, i) => `<button class="slot" data-i="${i}"></button>`).join('')}</div>
     <div class="pool">${letters.map((c, i) => `<button class="tl" data-i="${i}">${c}</button>`).join('')}</div>
-    <button class="tl-hint">${Icons.svg('eye', 'mono')} Hint: show the first letter <small>(max +5)</small></button></div>`;
+    <button class="tl-hint">${Icons.svg('eye', 'mono')} ${o.hintLabel}</button></div>`;
   const slotEls = [...box.querySelectorAll('.slot')], tiles = [...box.querySelectorAll('.tl')], slotsBox = box.querySelector('.slots'), hintBtn = box.querySelector('.tl-hint');
+  let hinted = false;
   const set = (si, ti) => { slots[si] = ti; slotEls[si].textContent = ti === null ? '' : letters[ti]; slotEls[si].classList.toggle('full', ti !== null); };
   const check = () => {
     if (slots.some(s => s === null)) return;
-    const guess = slots.map(t => letters[t]).join('');
-    if (guess === word) {
+    if (slots.map(t => letters[t]).join('') === word) {
       slotsBox.classList.add('right'); hintBtn.remove();
       box.querySelector('.pool').classList.add('gone');
       if (!RM) gsap.fromTo(slotEls, { y:0 }, { y:-14, duration:.18, stagger:.04, yoyo:true, repeat:1, ease:'power1.out' });
-      S.wordSolved = w.id; if (!S.words.includes(w.id)) S.words.push(w.id);
-      resolve(S.hint ? 5 : 10, `${sc.why} ${w.word} is now in the class crossword!`, slotsBox, { title:S.hint ? 'Got it, with a hint' : 'Word cracked!' });
+      o.onRight(slotsBox, slotEls);
     } else {
       Sound.play('buzz'); vibrate([40,30,40]);
       if (!RM) gsap.fromTo(slotsBox, { x:-10 }, { x:0, duration:.5, ease:'elastic.out(1.4,.2)' });
@@ -1472,25 +1535,37 @@ function renderTiles(sc, box){
     }
   };
   tiles.forEach((t, ti) => t.onclick = () => {
-    if (S.locked) return;
+    if (o.locked()) return;
     const si = slots.findIndex(s => s === null); if (si < 0) return;
     set(si, ti); t.classList.add('used'); Sound.play('tap'); vibrate(12);
     if (!RM) gsap.fromTo(slotEls[si], { scale:.5 }, { scale:1, duration:.3, ease:'back.out(3)' });
     check();
   });
   slotEls.forEach((s, si) => s.onclick = () => {
-    if (S.locked || slots[si] === null || s.classList.contains('lock')) return;
+    if (o.locked() || slots[si] === null || s.classList.contains('lock')) return;
     tiles[slots[si]].classList.remove('used'); set(si, null); Sound.play('tap');
   });
   hintBtn.onclick = () => {
-    if (S.locked || S.hint) return; S.hint = true;
+    if (o.locked() || hinted) return; hinted = true; o.onHint && o.onHint();
     if (slots[0] !== null) { tiles[slots[0]].classList.remove('used'); set(0, null); }
     const ti = letters.findIndex((c, i) => c === word[0] && !tiles[i].classList.contains('used'));
     set(0, ti); tiles[ti].classList.add('used'); slotEls[0].classList.add('lock');
-    hintBtn.disabled = true; hintBtn.innerHTML = `${Icons.svg('eye', 'mono')} First letter shown · max +5 now`;
+    hintBtn.disabled = true; hintBtn.innerHTML = `${Icons.svg('eye', 'mono')} ${o.hintDone}`;
     Sound.play('pop'); check();
   };
-  S.reveal = () => { slotEls.forEach((s, i) => { s.textContent = word[i]; s.classList.add('full', 'shown'); }); hintBtn.remove(); };
+  return { reveal(){ slotEls.forEach((s, i) => { s.textContent = word[i]; s.classList.add('full', 'shown'); }); hintBtn.remove(); } };
+}
+function renderTiles(sc, box){
+  const w = Crossword.byId[sc.word];
+  const pz = tilePuzzle(box, w, {
+    locked:() => S.locked, onHint:() => { S.hint = true; },
+    hintLabel:'Hint: show the first letter <small>(max +5)</small>', hintDone:'First letter shown · max +5 now',
+    onRight(slotsBox){
+      S.wordSolved = w.id; if (!S.words.includes(w.id)) S.words.push(w.id);
+      resolve(S.hint ? 5 : 10, `${sc.why} ${w.word} is now in the class crossword!`, slotsBox, { title:S.hint ? 'Got it, with a hint' : 'Word cracked!' });
+    },
+  });
+  S.reveal = pz.reveal;
   S.onTimeout = timeUp;
 }
 const RENDER = { qcm:renderQcm, pack:renderPack, bin:renderBin, spot:renderSpot, order:renderOrder, tiles:renderTiles };
@@ -1544,10 +1619,8 @@ async function reveal(result, submitting){
   $('#cardDate').textContent = new Date().toLocaleDateString();
   $('#resNote').textContent = S.counted ? 'Your first attempt is the one on the leaderboard. Screenshot your card!' : 'Replay for fun: your first score stays on the leaderboard.';
   $('#rankLine').textContent = '';
-  const mine = new Set(S.words), triedTiles = ERAS.flatMap(e => e.scenarios).filter(sc => sc.type === 'tiles').length;
-  $('#xwGrid').innerHTML = Crossword.svg({ solved:mine, mine, cell:20, theme:{ empty:'rgba(255,255,255,.92)', mine:'#FFE58A', line:'#111', ink:'#111' } });
-  $('#xwNote').innerHTML = mine.size ? `You cracked <b>${mine.size}/${triedTiles}</b> words: ${[...mine].map(id => `<b>${Crossword.byId[id].word}</b>`).join(', ')}. Watch the big screen to see the whole class crossword!`
-    : 'No words cracked this time. Your classmates are filling the crossword on the big screen!';
+  XW.game = new Set(S.words); XW.mine = new Set(S.words); XW.cls = new Set(S.words); XW.submitting = submitting;
+  $('#xwMys')._L = null; drawResultXw();
   gsap.set('#xwCard', { opacity:0 });
 
   const tl = gsap.timeline();
@@ -1591,9 +1664,106 @@ async function reveal(result, submitting){
   if (result === 'REJECTED' && !RM) gsap.to('#retry', { y:-8, duration:.35, repeat:5, yoyo:true, ease:'power1.out', delay:2 });
 
   const res = await submitting;
+  fetchClassWords().then(() => drawResultXw());
   if (res && res.rank) $('#rankLine').textContent = `You're #${res.rank} of ${res.total} on the class board`;
   else if (res && res.offline) $('#rankLine').textContent = 'Saving your score… it will appear on the board soon.';
 }
+/* =====================================================================
+   CLASS CROSSWORD on the result screen + BONUS WORDS (no points)
+   ===================================================================== */
+const XW = { game:new Set(), mine:new Set(), cls:new Set(), submitting:null, cur:null, busy:false };
+const TILE_SLOTS = ERAS.flatMap(e => e.scenarios).filter(sc => sc.type === 'tiles').length;
+async function fetchClassWords(){
+  try { const d = await api('/api/game?words=1', null, 5000); (d.words || []).forEach(w => XW.cls.add(w)); } catch(e){}
+}
+const classAll = () => new Set([...XW.cls, ...XW.mine]);
+// Mystery-word strip; letters pop in as the class cracks the words that hold them. Returns true when it just got completed.
+function drawMys(el, solved){
+  const L = Crossword.phraseLetters(solved), done = L.every(Boolean), prev = el._L;
+  el.classList.toggle('done', done);
+  el.innerHTML = '<span class="ml">MYSTERY WORD</span>' + L.map((c, i) => `<i class="${c ? 'on' : ''}">${c || '?'}<sub>${i + 1}</sub></i>`).join('')
+    + (done ? `<span class="solved">The class found it: ${Crossword.phrase}!</span>` : '');
+  const fresh = prev ? L.map((c, i) => c && !prev[i] ? i : -1).filter(i => i >= 0) : [];
+  if (!RM && fresh.length) gsap.fromTo(fresh.map(i => el.querySelectorAll('i')[i]), { scale:0, rotation:-30 }, { scale:1, rotation:0, duration:.5, stagger:.1, ease:'back.out(2.5)' });
+  el._L = L;
+  return done && prev && !prev.every(Boolean);
+}
+function drawResultXw(){
+  const all = classAll(), n = Crossword.words.length, left = Crossword.words.filter(w => !XW.mine.has(w.id)), need = left.filter(w => !all.has(w.id)).length;
+  $('#xwGrid').innerHTML = Crossword.svg({ solved:all, mine:XW.mine, cell:20, theme:{ empty:'rgba(255,255,255,.92)', mine:'#FFE58A', line:'#111', ink:'#111' } });
+  $('#xwCount').textContent = `${all.size}/${n}`;
+  drawMys($('#xwMys'), all);
+  const g = XW.game.size, b = XW.mine.size - g;
+  $('#xwNote').innerHTML = (g ? `You cracked <b>${g}/${TILE_SLOTS}</b> words in the game` : 'No words in the game this time')
+    + (b ? ` and <b>${b}</b> bonus word${b > 1 ? 's' : ''}` : '') + `. The class has <b>${all.size}/${n}</b>.`
+    + (all.size < n ? ' Watch the big screen fill in!' : ' The crossword is complete!');
+  $('#bonusBtn').hidden = !left.length;
+  $('#bonusTxt').innerHTML = need ? `Help the class: ${need} word${need > 1 ? 's' : ''} still missing<small>Bonus round · no points, just glory</small>`
+    : `Try the ${left.length} other word${left.length > 1 ? 's' : ''}<small>Bonus round · no points, just practice</small>`;
+}
+// Word ids that still hide a letter of the mystery word
+const mysNeeded = (all) => new Set(Crossword.mystery().filter(m => !all.has(m.id)).map(m => m.id));
+function nextBonusWord(){
+  const all = classAll(), mys = mysNeeded(all), left = Crossword.clueList().filter(c => !XW.mine.has(c.id));
+  return (left.find(c => mys.has(c.id)) || left.find(c => !all.has(c.id)) || left[0] || null)?.id || null;
+}
+function drawBonusChips(){
+  const all = classAll(), mys = mysNeeded(all);
+  $('#bnChips').innerHTML = Crossword.clueList().map(c => {
+    const got = XW.mine.has(c.id), cls = got ? 'got' : all.has(c.id) ? 'have' : 'need';
+    return `<button class="bn-chip ${cls}${XW.cur === c.id ? ' sel' : ''}${mys.has(c.id) ? ' mysw' : ''}" data-id="${c.id}" ${got ? 'disabled' : ''}
+      ${mys.has(c.id) ? 'title="Hides a mystery letter"' : ''}>${c.num} ${c.dir === 'across' ? 'Across' : 'Down'}</button>`;
+  }).join('');
+  $('#bnChips').querySelectorAll('.bn-chip:not(.got)').forEach(b => b.onclick = () => { if (!XW.busy) { Sound.play('tap'); playBonus(b.dataset.id); } });
+}
+function playBonus(id){
+  XW.cur = id; XW.busy = false; $('#bnMsg').textContent = ''; $('#bnMsg').className = 'bn-msg';
+  drawBonusChips(); drawMys($('#bnMys'), classAll());
+  if (!id) {
+    $('#bnPlay').innerHTML = `<div class="bn-done"><span class="ic">${Icons.svg('trophy')}</span>You've cracked every word in the crossword. Legend!</div>`;
+    return;
+  }
+  const w = Crossword.byId[id];
+  tilePuzzle($('#bnPlay'), w, {
+    locked:() => XW.busy, hintLabel:'Hint: show the first letter <small>(free)</small>', hintDone:'First letter shown',
+    async onRight(){
+      XW.busy = true;
+      const isNew = !classAll().has(id);
+      XW.mine.add(id); XW.cls.add(id);
+      Sound.play(isNew ? 'chime' : 'ding'); vibrate([30,30,60]);
+      $('#bnMsg').className = 'bn-msg ' + (isNew ? 'new' : 'old');
+      $('#bnMsg').textContent = isNew ? `New for the class! ${w.word} is now on the big screen.` : `Nice! ${w.word} was already on the board.`;
+      if (drawMys($('#bnMys'), classAll())) { $('#bnMsg').textContent = `You completed the mystery word: ${Crossword.phrase}!`; Sound.play('fanfare'); bigConfetti(); }
+      drawBonusChips();
+      sendBonusWord(id);
+      await wait(1800);
+      if (XW.cur === id && $('#bonus').classList.contains('on')) playBonus(nextBonusWord());
+    },
+  });
+  if (!RM) gsap.from('#bnPlay .tl', { y:30, opacity:0, duration:.3, stagger:.03, ease:'back.out(2)' });
+}
+async function sendBonusWord(id){
+  await XW.submitting;   // never race the final score save for the same player
+  for (let k = 0; k < 3; k++) {
+    try { await api('/api/game', { action:'word', id:playerId, word:id }); return; } catch(e){ await wait(1000 * (k + 1)); }
+  }
+}
+$('#bonusBtn').onclick = async () => {
+  vibrate(20); Sound.play('tap');
+  $('#bnMys')._L = null;
+  $('#bonus').classList.add('on'); $('#bonus').setAttribute('aria-hidden', 'false'); $('#bonus').scrollTop = 0;
+  if (!RM) gsap.fromTo('#bonus', { y:'100%' }, { y:0, duration:.45, ease:'power3.out' });
+  playBonus(nextBonusWord());
+  await fetchClassWords();   // freshest class progress, so "needed" words go first
+  if (!XW.busy) { drawBonusChips(); drawMys($('#bnMys'), classAll()); }
+};
+$('#bnClose').onclick = async () => {
+  Sound.play('tap');
+  if (!RM) await gsap.to('#bonus', { y:'100%', duration:.35, ease:'power2.in' });
+  $('#bonus').classList.remove('on'); $('#bonus').setAttribute('aria-hidden', 'true'); gsap.set('#bonus', { y:0 });
+  XW.cur = null; drawResultXw();
+};
+
 function bigConfetti(){
   if (RM || !window.confetti) return;
   const end = Date.now() + 1500, colors = ['#facc15','#4ade80','#f472b6','#22D3EE','#fff'];

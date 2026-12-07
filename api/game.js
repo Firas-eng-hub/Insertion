@@ -1,9 +1,11 @@
 // Game flow shared by the phones and the PC dashboard.
 //
 // GET  /api/game?lite=1&id=ID  → { state, count, here }  (phones in the waiting room; here=false once removed)
+// GET  /api/game?words=1 → { state, words }  (crossword ids the whole class has cracked; phones on the result screen)
 // GET  /api/game         → { state, players, counts, storage }  (dashboard; storage 'memory' = no database connected)
 // POST /api/game  { action:'join', id, name, avatar }
 // POST /api/game  { action:'progress', id, name, avatar, score, step, timeMs, streak, best, last, word? }  (word = crossword id solved)
+// POST /api/game  { action:'word', id, word }   bonus word after the game: no points, fills the class crossword
 // POST /api/game  { action:'check'|'lobby'|'start'|'end'|'open', key }   (host only, key = RESET_KEY)
 // POST /api/game  { action:'kick', key, id }                               (host only: remove a player)
 //
@@ -28,6 +30,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ state: parseState(raw), count, ...(here === undefined ? {} : { here: here === 1 }) });
       }
       const [state, players] = await Promise.all([getState(), allPlayers()]);
+      if (url.searchParams.has('words')) return res.status(200).json({ state, words: [...new Set(players.flatMap((p) => p.words || []))] });
       return res.status(200).json({
         state, players: players.map(publicPlayer), counts: counts(players), total: players.length,
         storage: usingMemory ? 'memory' : 'redis',
@@ -85,6 +88,19 @@ export default async function handler(req, res) {
       });
       if (validWord(body.word)) player.words = [...new Set([...(player.words || []), body.word])];
       await putPlayer(player);
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'word') {
+      // Only for a player who already exists (joined or finished): never creates one, never touches the score.
+      if (!validWord(body.word)) return res.status(400).json({ error: 'Invalid word' });
+      const player = await getPlayer(body.id);
+      if (!player) return res.status(200).json({ ok: true, ignored: true });
+      if (!(player.words || []).includes(body.word)) {
+        player.words = [...(player.words || []), body.word];
+        player.bonus = [...new Set([...(player.bonus || []), body.word])];
+        await putPlayer(player);
+      }
       return res.status(200).json({ ok: true });
     }
 

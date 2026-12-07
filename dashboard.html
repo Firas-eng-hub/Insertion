@@ -155,6 +155,28 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .xw-mini{display:grid;place-items:center}
 .xw-mini svg{height:48px;width:auto}
 .xw-tease{overflow:hidden}
+.dmys{display:flex;justify-content:center;align-items:center;gap:6px;padding:0 10px 12px}
+.dmys .ml{font-family:'Bowlby One';font-size:15px;margin-right:6px;line-height:1.05;text-align:right}
+.dmys i{position:relative;width:38px;height:44px;border:3px dashed #bbb;border-radius:9px;display:grid;place-items:center;font-style:normal;font-family:'Bowlby One';font-size:26px;color:#bbb;background:#fff}
+.dmys i sub{position:absolute;right:3px;bottom:1px;font-family:Inter,sans-serif;font-size:10px;font-weight:900;color:#E8402F}
+.dmys i.on{border:3px solid #111;color:#111;box-shadow:3px 3px 0 #111}
+.dmys.done i{background:#FFE58A}
+.xwp .dmys{padding:4px 0 0;justify-content:flex-start}
+.xwp .dmys i{width:32px;height:38px;font-size:22px}
+.xwp .mys-row{display:flex;align-items:center;gap:10px}
+.mys-btn{margin-left:auto;font-family:'Bowlby One';font-size:15px;padding:6px 12px;border:3px solid #111;border-radius:12px;background:#E8402F;color:#fff;box-shadow:3px 3px 0 #111;cursor:pointer;white-space:nowrap}
+.mys-btn:hover{background:#d12f1f}
+.xwp .mys-tip{font-weight:800;font-size:13px;color:#555}
+/* big mystery-word reveal */
+#mysReveal{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:rgba(17,17,17,.88);cursor:pointer}
+#mysReveal.on{display:flex}
+#mysReveal .mr-t{font-family:'Bowlby One';font-size:64px;color:#FFD84D;text-shadow:5px 5px 0 #E8402F}
+#mysReveal .mr-w{display:flex;gap:18px;perspective:900px}
+#mysReveal .mr-w i{width:150px;height:180px;border:7px solid #111;border-radius:24px;background:#FFE58A;display:grid;place-items:center;font-style:normal;font-family:'Bowlby One';font-size:120px;color:#111;box-shadow:10px 10px 0 #E8402F;position:relative}
+#mysReveal .mr-w i sub{position:absolute;right:10px;bottom:4px;font-family:Inter,sans-serif;font-size:22px;font-weight:900;color:#E8402F}
+#mysReveal .mr-s{font-weight:900;font-size:36px;color:#fff;text-align:center;max-width:1300px;line-height:1.3}
+#mysReveal .mr-s b{color:#FFD84D}
+#mysReveal .mr-h{font-weight:800;font-size:20px;color:#aaa}
 .xwp{position:absolute;left:60px;bottom:20px;width:460px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;opacity:0}
 .xwp h3{font-family:'Bowlby One';font-size:22px;display:flex;align-items:center;gap:8px}
 .xwp h3 .xn{margin-left:auto}
@@ -273,7 +295,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="seats" id="seats"></div>
       <div class="empty" id="empty"><span class="cr"><i data-icon="bug"></i></span>Nobody here yet… *crickets*</div>
     </div>
-    <div class="card xw-tease"><div class="xw-mini" id="xwTease"></div><div><b>MYSTERY CLASS CROSSWORD</b><span>9 hidden words. Crack them on your phones to fill it in live on this screen!</span></div></div>
+    <div class="card xw-tease"><div class="xw-mini" id="xwTease"></div><div><b>MYSTERY CLASS CROSSWORD</b><span>9 hidden words and 1 mystery word. Crack them on your phones to fill it in live on this screen!</span></div></div>
     <div class="lobby-cta">
       <button class="big-btn" id="startBtn"><i data-icon="rocket"></i> START THE JOB HUNT</button>
       <p id="ctaNote">Every phone starts the moment you press it.</p>
@@ -288,7 +310,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="more-lanes" id="moreLanes"></div>
     </div>
     <aside class="side">
-      <div class="card xwc"><h3><i data-icon="sparkle"></i> CLASS CROSSWORD <span class="xn" id="xwN">0/9</span></h3><div class="xw-box" id="xwRace"></div></div>
+      <div class="card xwc"><h3><i data-icon="sparkle"></i> CLASS CROSSWORD <span class="xn" id="xwN">0/9</span></h3><div class="xw-box" id="xwRace"></div><div class="dmys" id="mysRace"></div></div>
       <div class="card feed"><h3><i data-icon="mic"></i> LIVE COMMENTARY</h3><div id="feed"></div></div>
       <div class="card stats">
         <div class="row"><span><i class="dot g"></i><b id="cH">0</b></span><span><i class="dot y"></i><b id="cW">0</b></span><span><i class="dot r"></i><b id="cR">0</b></span>
@@ -310,6 +332,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
   <div class="ticker"><div class="lbl">JOBS</div><div class="track-t" id="ticker"></div></div>
   <div id="toasts"></div>
+  <div id="mysReveal" role="dialog" aria-label="Mystery word"><div class="mr-t">THE MYSTERY WORD IS…</div><div class="mr-w" id="mrWord"></div>
+    <div class="mr-s" id="mrSub"></div><div class="mr-h">Click anywhere to close</div></div>
 </div>
 
 <script src="/icons.js"></script>
@@ -489,7 +513,7 @@ function setView(v){
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-' + v));
   if (!RM) gsap.fromTo('#v-' + v, { opacity:0, y:40 }, { opacity:1, y:0, duration:.6, ease:'power3.out' });
   if (v === 'race' && prev) { toast(Icons.svg('rocket') + ' THE JOB HUNT HAS STARTED!', 'lead'); confettiBurst(.3); }
-  if (v === 'podium') { podiumShown = false; podiumMusic = false; }
+  if (v === 'podium') { podiumShown = false; podiumMusic = false; podiumReady = false; podiumXw = ''; mysRevealed = false; }
   syncMusic();
 }
 
@@ -547,6 +571,7 @@ const SAY = {
   WAITLISTED:['⏳ {n} is WAITLISTED. Trust the process!','⏳ {n} is on the shortlist. Fingers crossed'],
   REJECTED:[' {n} got REJECTED… plot twist incoming?',' {n}: "It\'s not you, it\'s us." Next time!']
 };
+SAY.bonus = ['Bonus round! {n} cracked {w} for the class','{n} is still helping: {w}!','{w}, a bonus word from {n}'];
 SAY.word = ['{n} cracked {w}!','{w}! {n} fills in the crossword','{n} spelled {w} like a pro','New word on the board: {w}, thanks to {n}'];
 const SAY_IC = { word:'sparkle', good:'trendup', ok:'meh', bad:'trenddown', fire:'flame', lead:'crown', HIRED:'party', WAITLISTED:'hourglass', REJECTED:'mail' };
 function comment(kind, name, cls, w){ feedQ.push({ text: pick(SAY[kind]).replace('{n}', name).replace('{w}', w || ''), cls: cls || kind, kind }); if (!feeding) drainFeed(); }
@@ -617,9 +642,10 @@ function renderRace(){
   // class crossword: a word appears the first time any phone cracks it
   const solved = classWords();
   ps.forEach(p => { const was = prev.get(p.id); if (!was || firstLoad) return;
-    (p.words || []).filter(w => !was.words.includes(w)).forEach(w => { comment('word', p.name, 'word', Crossword.byId[w].word); Sound.queue('word', 500); }); });
+    (p.words || []).filter(w => !was.words.includes(w)).forEach(w => { comment(p.done ? 'bonus' : 'word', p.name, 'word', Crossword.byId[w].word); Sound.queue('word', 500); }); });
   drawCrossword($('#xwRace'), solved, 17);
   setXwCount($('#xwN'), solved.size);
+  if (drawDashMys($('#mysRace'), solved)) { toast(`${Icons.svg('sparkle')} MYSTERY WORD: ${Crossword.phrase}!`, 'lead'); Sound.queue('hired', 300); confettiBurst(.4); }
 
   const top1 = ps[0];
   if (top1 && top1.score > 0 && leader !== top1.id) { if (leader && !firstLoad) { comment('lead', top1.name, 'lead'); Sound.queue('lead', 600); toast(`${Icons.svg('crown')} ${esc(top1.name)} takes the lead!`, 'lead'); } leader = top1.id; }
@@ -645,19 +671,66 @@ function drawCrossword(el, solved, cell){
   }));
 }
 function setXwCount(el, n){ const t = `${n}/${Crossword.words.length}`; if (el.textContent !== t) { el.textContent = t; if (!RM && !firstLoad) gsap.fromTo(el, { scale:1.6 }, { scale:1, duration:.6, ease:'elastic.out(1,.4)' }); } }
-function renderPodiumCrossword(){
-  const solved = classWords(), all = Crossword.words.length;
-  $('#xwPod').innerHTML = `<h3>${Icons.svg('sparkle')} CLASS CROSSWORD <span class="xn">${solved.size}/${all}</span></h3>
-    <div class="bd"><div>${Crossword.svg({ solved, cell:13, theme:{ empty:'#fff', solvedBg:'#d9f7e3', ink:'#1b2a8a' } })}</div>
-    <ol>${Crossword.clueList().map(c => `<li class="${solved.has(c.id) ? 'on' : ''}"><i>${c.num}${c.dir === 'across' ? 'A' : 'D'}</i><b>${solved.has(c.id) ? c.word : '_'.repeat(c.len)}</b></li>`).join('')}</ol></div>
-    ${solved.size === all ? '<div class="stamp done-stamp">COMPLETE!</div>' : ''}`;
+// Mystery-word strip (race card + podium). Returns true the moment the last letter is found.
+function drawDashMys(el, solved){
+  const L = Crossword.phraseLetters(solved), done = L.every(Boolean), prev = el._L;
+  if (prev && prev.join() === L.join()) return false;
+  el.classList.toggle('done', done);
+  el.innerHTML = '<span class="ml">MYSTERY<br>WORD</span>' + L.map((c, i) => `<i class="${c ? 'on' : ''}">${c || '?'}<sub>${i + 1}</sub></i>`).join('');
+  const fresh = prev ? L.map((c, i) => c && !prev[i] ? i : -1).filter(i => i >= 0) : [];
+  if (!RM && !firstLoad && fresh.length) gsap.fromTo(fresh.map(i => el.querySelectorAll('i')[i]), { scale:0, rotation:-40 }, { scale:1, rotation:0, duration:.6, stagger:.12, ease:'back.out(2.5)' });
+  el._L = L;
+  return done && !!prev && !firstLoad && !prev.every(Boolean);
 }
-$('#xwTease').innerHTML = Crossword.svg({ cell:4, theme:{ empty:'#FFE58A' } }).replace(/<text[^>]*>\d+<\/text>/g, '');
+let podiumXw = '', mysRevealed = false;
+function renderPodiumCrossword(){
+  const solved = classWords(), all = Crossword.words.length, key = [...solved].sort().join();
+  if (key === podiumXw && $('#xwPod').innerHTML) return false;
+  const fresh = podiumXw ? [...solved].filter(w => !podiumXw.split(',').includes(w)) : [];
+  podiumXw = key;
+  const done = Crossword.phraseLetters(solved).every(Boolean), prevL = $('#mysPod')?._L;
+  $('#xwPod').innerHTML = `<h3>${Icons.svg('sparkle')} CLASS CROSSWORD <span class="xn">${solved.size}/${all}</span></h3>
+    <div class="bd"><div id="xwPodGrid">${Crossword.svg({ solved, cell:13, theme:{ empty:'#fff', solvedBg:'#d9f7e3', ink:'#1b2a8a' } })}</div>
+    <ol>${Crossword.clueList().map(c => `<li class="${solved.has(c.id) ? 'on' : ''}"><i>${c.num}${c.dir === 'across' ? 'A' : 'D'}</i><b>${solved.has(c.id) ? c.word : '_'.repeat(c.len)}</b></li>`).join('')}</ol></div>
+    <div class="mys-row"><div class="dmys" id="mysPod"></div><button class="mys-btn" id="mysBtn">${done ? 'SHOW IT AGAIN' : 'REVEAL IT'}</button></div>
+    ${done ? '' : '<div class="mys-tip">Not found yet: phones can keep cracking bonus words!</div>'}
+    ${solved.size === all ? '<div class="stamp done-stamp">COMPLETE!</div>' : ''}`;
+  const m = $('#mysPod'); m._L = prevL || null; const justDone = drawDashMys(m, solved);
+  $('#mysBtn').onclick = () => showMystery(!Crossword.phraseLetters(classWords()).every(Boolean));
+  if (fresh.length) Sound.queue('word', 500);
+  if (!RM) fresh.forEach(w => $('#xwPodGrid').querySelectorAll(`.xc[data-ids~="${w}"]`).forEach(g => g.classList.add('pop')));
+  return justDone;
+}
+// The big ending: the mystery word flips in letter by letter. forced = the host revealed it before the class found it all.
+async function showMystery(forced){
+  mysRevealed = true;
+  const el = $('#mysReveal'), word = Crossword.phrase;
+  $('#mrWord').innerHTML = [...word].map((c, i) => `<i>${c}<sub>${i + 1}</sub></i>`).join('');
+  $('#mrSub').innerHTML = (forced ? 'Here it is! ' : 'Your class cracked it! ')
+    + 'Past, present or future: every handshake, portfolio and new skill builds your <b>CAREER</b>.';
+  el.classList.add('on');
+  if (RM) { Sound.play('fanfare'); return; }
+  Sound.play('drum');
+  gsap.fromTo(el, { opacity:0 }, { opacity:1, duration:.3 });
+  gsap.set('#mysReveal .mr-s, #mysReveal .mr-h', { opacity:0 });
+  await gsap.fromTo('#mysReveal .mr-t', { scale:.5, opacity:0 }, { scale:1, opacity:1, duration:.6, ease:'back.out(2)' });
+  await gsap.fromTo('#mrWord i', { rotationY:-180, opacity:0, y:-60 }, { rotationY:0, opacity:1, y:0, duration:.55, ease:'back.out(1.6)',
+    stagger:{ each:.28, onStart(){ Sound.play('pop'); } } });
+  Sound.play('stamp'); Sound.play('fanfare'); bigConfetti();
+  gsap.fromTo('#mrWord', { scale:1.15 }, { scale:1, duration:.6, ease:'elastic.out(1.2,.35)' });
+  gsap.to('#mysReveal .mr-s', { opacity:1, y:0, duration:.5, delay:.3 });
+  gsap.to('#mysReveal .mr-h', { opacity:1, duration:.5, delay:1.5 });
+}
+$('#mysReveal').onclick = () => { if (!RM) gsap.to('#mysReveal', { opacity:0, duration:.3, onComplete(){ $('#mysReveal').classList.remove('on'); } }); else $('#mysReveal').classList.remove('on'); };
+$('#xwTease').innerHTML = Crossword.svg({ cell:4, mystery:false, theme:{ empty:'#FFE58A' } }).replace(/<text[^>]*>\d+<\/text>/g, '');
 
 /* ---------- podium ---------- */
 let podiumShown = false;
+let podiumReady = false;
 async function renderPodium(){
-  if (podiumShown) return; podiumShown = true;
+  // after the reveal: keep the crossword live (bonus words from phones), and celebrate when the mystery word completes
+  if (podiumShown) { if (podiumReady && renderPodiumCrossword() && !mysRevealed) showMystery(false); return; }
+  podiumShown = true;
   const ps = data.players, done = ps.filter(p => p.done);
   const puff = '<div class="puff">' + '<i></i>'.repeat(7) + '</div>';
   const spot = (p, n) => p ? `<div class="spot s${n}"><div class="rise"><div class="riser"><div class="pav">${n === 1 ? `<span class="crown">${Icons.svg('crown')}</span>` : ''}${Icons.avatar(p.avatar)}</div>
@@ -680,8 +753,9 @@ async function renderPodium(){
     (ps.length > 10 ? `<div class="orow"><span></span><span></span><span>+ ${ps.length - 10} more</span></div>` : '') +
     `<div class="tally"><span><i class="dot g"></i>${c.HIRED || 0}</span><span><i class="dot y"></i>${c.WAITLISTED || 0}</span><span><i class="dot r"></i>${c.REJECTED || 0}</span></div>`;
 
-  renderPodiumCrossword();
-  if (RM) { gsap.set('.s1 .stamp, #xwPod', { opacity:1 }); startPodiumMusic(); return; }
+  podiumXw = ''; $('#xwPod').innerHTML = ''; renderPodiumCrossword();
+  const mysDone = Crossword.phraseLetters(classWords()).every(Boolean);
+  if (RM) { gsap.set('.s1 .stamp, #xwPod', { opacity:1 }); startPodiumMusic(); podiumReady = true; if (mysDone) showMystery(false); return; }
   const tl = gsap.timeline();
   // everyone hides inside their podium block and rises through a trapdoor
   gsap.set('.spot .riser', { y:(i, el) => el.offsetHeight + 110 }); gsap.set('.block', { scaleY:0 }); gsap.set('.award, #others, #newBtn, #beam', { opacity:0 });
@@ -707,7 +781,8 @@ async function renderPodium(){
     .fromTo('#others', { x:300, opacity:0 }, { x:0, opacity:1, duration:.6, ease:'back.out(1.6)' }, '<')
     .fromTo('#xwPod', { y:200, opacity:0 }, { y:0, opacity:1, duration:.6, ease:'back.out(1.4)' }, '-=.2')
     .from('#xwPod .xc.on .xl', { scale:0, transformOrigin:'50% 50%', duration:.3, stagger:.02, ease:'back.out(3)' }, '-=.1')
-    .to('#newBtn', { opacity:1, duration:.4 });
+    .to('#newBtn', { opacity:1, duration:.4 })
+    .call(() => { podiumReady = true; if (mysDone && !mysRevealed) showMystery(false); }, null, '+=2.5');
   gsap.to('#beam', { rotation:3, duration:2.4, yoyo:true, repeat:-1, ease:'sine.inOut', delay:6 });
   gsap.to('.s1 .crown', { y:-10, rotation:8, duration:.8, yoyo:true, repeat:-1, ease:'sine.inOut', delay:6 });
 }

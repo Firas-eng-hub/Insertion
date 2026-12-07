@@ -1,7 +1,8 @@
 /* Get Hired: the class crossword.
    The 9 word-tile answers from the game, laid out as one crossword.
    Shared by the phone (word-tile questions + result card) and the dashboard (live grid + podium).
-   window.Crossword = { words, byId, layout, svg, clueList } */
+   Mystery phrase: a few circled cells, each in a different word, spell PHRASE once those words are solved.
+   window.Crossword = { words, byId, layout, svg, clueList, phrase, mystery, phraseLetters } */
 (function (root) {
   const WORDS = [
     { id:'w1', era:'past',    word:'HANDSHAKE',   clue:'A firm one opens every 1985 interview' },
@@ -14,6 +15,7 @@
     { id:'w8', era:'future',  word:'UPSKILLING',  clue:'Learning new skills to stay in the game' },
     { id:'w9', era:'future',  word:'EMPATHY',     clue:'The human skill no robot can fake' },
   ];
+  const PHRASE = 'CAREER';
   const byId = Object.fromEntries(WORDS.map(w => [w.id, w]));
 
   // Deterministic greedy layout: longest word first, then the placement with the most crossings
@@ -71,12 +73,46 @@
     return cache;
   }
 
+  /* The mystery cells, in phrase order: [{ r, c, ch, id, idx }].
+     Deterministic: each letter comes from a different word, on a cell that is not a crossing,
+     so every circled letter needs its own word to be cracked. */
+  let mcache = null;
+  function mystery() {
+    if (mcache) return mcache;
+    const L = layout(), count = new Map();
+    const cellsOf = w => [...w.word].map((ch, i) => ({ r:w.dir === 'down' ? w.r + i : w.r, c:w.dir === 'down' ? w.c : w.c + i, ch, i, id:w.id, n:w.word.length }));
+    L.words.forEach(w => cellsOf(w).forEach(x => count.set(x.r + ',' + x.c, (count.get(x.r + ',' + x.c) || 0) + 1)));
+    // candidates per word: single-word cells, middle of the word first (looks nicer than the ends)
+    const cand = L.words.map(w => cellsOf(w).filter(x => count.get(x.r + ',' + x.c) === 1)
+      .sort((a, b) => Math.abs(a.i - (a.n - 1) / 2) - Math.abs(b.i - (b.n - 1) / 2)));
+    // spread the letters across the eras: try words in an order that alternates past / present / future
+    const order = [...cand.keys()].sort((a, b) => (L.words[a].id.slice(1) % 3) - (L.words[b].id.slice(1) % 3) || a - b);
+    const used = new Set(), pick = [];
+    const go = (k) => {
+      if (k === PHRASE.length) return true;
+      for (const wi of order) {
+        if (used.has(wi)) continue;
+        const x = cand[wi].find(x => x.ch === PHRASE[k]); if (!x) continue;
+        used.add(wi); pick.push({ r:x.r, c:x.c, ch:x.ch, id:x.id, idx:k });
+        if (go(k + 1)) return true;
+        used.delete(wi); pick.pop();
+      }
+      return false;
+    };
+    mcache = go(0) ? pick : [];
+    return mcache;
+  }
+  // Letters of the phrase the class has found so far: ['C', null, 'R', …]
+  const phraseLetters = (solved) => mystery().map(m => solved.has(m.id) ? m.ch : null);
+
   /* SVG markup of the grid.
      opts.solved: Set of word ids to show letters for; opts.mine: Set of ids to highlight;
-     opts.cell: cell size in px; opts.theme: { bg, line, ink, mine, num, empty } */
+     opts.cell: cell size in px; opts.theme: { bg, line, ink, mine, num, empty, ring }
+     opts.mystery: false to hide the circled mystery cells */
   function svg(opts = {}) {
     const L = layout(), s = opts.cell || 28, solved = opts.solved || new Set(), mine = opts.mine || new Set();
-    const th = Object.assign({ bg:'#fff', line:'#111', ink:'#1b2a8a', mine:'#FFE58A', num:'#111', empty:'#fff', solvedBg:'#d9f7e3' }, opts.theme || {});
+    const th = Object.assign({ bg:'#fff', line:'#111', ink:'#1b2a8a', mine:'#FFE58A', num:'#111', empty:'#fff', solvedBg:'#d9f7e3', ring:'#E8402F' }, opts.theme || {});
+    const mys = opts.mystery === false ? new Map() : new Map(mystery().map(m => [m.r + ',' + m.c, m]));
     const cells = new Map();
     for (const w of L.words) [...w.word].forEach((ch, i) => {
       const r = w.dir === 'down' ? w.r + i : w.r, c = w.dir === 'down' ? w.c : w.c + i, k = r + ',' + c;
@@ -87,7 +123,10 @@
     for (const [k, cl] of cells) {
       const show = cl.ids.some(id => solved.has(id)), isMine = cl.ids.some(id => mine.has(id)), x = cl.c * s, y = cl.r * s;
       const fill = isMine ? th.mine : show ? th.solvedBg : th.empty;
-      out += `<g class="xc${show ? ' on' : ''}" data-ids="${cl.ids.join(' ')}"><rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${fill}" stroke="${th.line}" stroke-width="${Math.max(1.5, s / 14)}"/>`;
+      const m = mys.get(k);
+      out += `<g class="xc${show ? ' on' : ''}${m ? ' mys' : ''}" data-ids="${cl.ids.join(' ')}"${m ? ` data-m="${m.idx}"` : ''}><rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${fill}" stroke="${th.line}" stroke-width="${Math.max(1.5, s / 14)}"/>`;
+      if (m) out += `<circle cx="${x + s / 2}" cy="${y + s / 2}" r="${s * .4}" fill="none" stroke="${th.ring}" stroke-width="${Math.max(1.5, s / 10)}"/>`
+        + `<text x="${x + s - 2}" y="${y + s - 2.5}" text-anchor="end" font-size="${s * .26}" font-weight="900" fill="${th.ring}" font-family="Inter,system-ui,sans-serif">${m.idx + 1}</text>`;
       if (nums.has(k)) out += `<text x="${x + 2.5}" y="${y + s * .3}" font-size="${s * .28}" font-weight="800" fill="${th.num}" font-family="Inter,system-ui,sans-serif">${nums.get(k)}</text>`;
       if (show) out += `<text class="xl" x="${x + s / 2}" y="${y + s * .74}" text-anchor="middle" font-size="${s * .6}" font-weight="900" fill="${th.ink}" font-family="'Bowlby One',Inter,sans-serif">${cl.ch}</text>`;
       out += '</g>';
@@ -98,5 +137,5 @@
   // Numbered clues, e.g. [{ num:1, dir:'across', clue, word, id }]
   const clueList = () => layout().words.map(w => ({ num:w.num, dir:w.dir, clue:w.clue, word:w.word, id:w.id, len:w.word.length }));
 
-  root.Crossword = { words:WORDS, byId, layout, svg, clueList };
+  root.Crossword = { words:WORDS, byId, layout, svg, clueList, phrase:PHRASE, mystery, phraseLetters };
 })(typeof window !== 'undefined' ? window : globalThis);
