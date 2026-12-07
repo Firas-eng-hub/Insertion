@@ -97,13 +97,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .open-banner{position:absolute;left:770px;width:1080px;top:-6px;text-align:center;font-weight:900;font-size:22px;display:none}
 
 /* race */
-.lanes-wrap{position:absolute;left:50px;top:10px;width:1380px;height:860px;padding:0 24px;overflow:hidden}
+.lanes-wrap{position:absolute;left:50px;top:10px;width:1380px;height:490px;padding:0 24px;overflow:hidden}
 .axis{position:relative;height:92px;margin-left:338px;width:820px;border-bottom:4px dashed #111}
 .mile{position:absolute;bottom:8px;transform:translateX(-50%);text-align:center;font-weight:900;font-size:19px;white-space:nowrap}
 .mile i{display:block;font-style:normal;font-size:34px}
 .mile.hired{color:#12a150}
-.hired-line{position:absolute;top:92px;bottom:50px;border-left:5px dashed #12a150;z-index:0;opacity:.7}
-.lanes{position:relative;height:710px;margin-top:8px}
+.hired-line{position:absolute;top:92px;bottom:34px;border-left:5px dashed #12a150;z-index:0;opacity:.7}
+.lanes{position:relative;height:360px;margin-top:8px}
 .lane{position:absolute;left:0;right:0;height:64px;display:grid;grid-template-columns:64px 240px 820px 150px;gap:0 10px;align-items:center;
   background:#fff;border:4px solid #111;border-radius:18px;box-shadow:5px 5px 0 #111;padding:0 10px;overflow:hidden}
 .lane.r1{background:linear-gradient(90deg,#FFE58A,#fff 60%)}.lane.r2{background:linear-gradient(90deg,#E5E7EB,#fff 60%)}.lane.r3{background:linear-gradient(90deg,#FBC99A,#fff 60%)}
@@ -144,6 +144,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .feed h3{font-size:24px;padding:10px 18px}
 .xw-box{display:flex;justify-content:center;padding:10px 0 12px}
 .feed{min-height:0}
+/* commentary: wide panel under the top-5 lanes, newest line top-left, two columns */
+#v-race .feed{position:absolute;left:50px;top:510px;width:1380px;height:320px}
+#v-race #feed{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:12px 14px;padding:16px}
+#v-race .line{font-size:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:10px}
+#v-race .line .ic{flex:none}
+.side .xwc{flex:1;display:flex;flex-direction:column}
+.side .xwc .xw-box{flex:1;align-items:center}
 .stats .row{align-items:center;font-size:30px;padding:12px 10px}
 .stats .fin{font-family:Inter,sans-serif;font-weight:900;font-size:22px;padding:0;display:flex;gap:6px;align-items:center}
 .line.word{background:#eadcff}
@@ -309,9 +316,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="lanes" id="lanes"></div>
       <div class="more-lanes" id="moreLanes"></div>
     </div>
+    <div class="card feed"><h3><i data-icon="mic"></i> LIVE COMMENTARY</h3><div id="feed"></div></div>
     <aside class="side">
       <div class="card xwc"><h3><i data-icon="sparkle"></i> CLASS CROSSWORD <span class="xn" id="xwN">0/9</span></h3><div class="xw-box" id="xwRace"></div><div class="dmys" id="mysRace"></div></div>
-      <div class="card feed"><h3><i data-icon="mic"></i> LIVE COMMENTARY</h3><div id="feed"></div></div>
       <div class="card stats">
         <div class="row"><span><i class="dot g"></i><b id="cH">0</b></span><span><i class="dot y"></i><b id="cW">0</b></span><span><i class="dot r"></i><b id="cR">0</b></span>
           <span class="fin"><i data-icon="flag"></i> <span id="fin">0 / 0</span></span></div></div>
@@ -582,13 +589,15 @@ async function drainFeed(){
     const { text, cls, kind } = feedQ.shift(), el = document.createElement('div');
     el.className = 'line ' + cls; el.innerHTML = Icons.svg(SAY_IC[kind] || 'sparkle') + ' ' + esc(text); $('#feed').prepend(el);
     if (!RM) gsap.fromTo(el, { x:120, opacity:0, scale:.8 }, { x:0, opacity:1, scale:1, duration:.45, ease:'back.out(2)' });
-    while ($('#feed').children.length > 9) $('#feed').lastChild.remove();
+    while ($('#feed').children.length > 6) $('#feed').lastChild.remove();
     await wait(650);
   }
   feeding = false;
 }
 function renderRace(){
-  const ps = data.players, top = ps.slice(0, 10), keep = new Set(top.map(p => p.id));
+  // leader always on top: score, then fastest time, then who joined first
+  const ps = [...data.players].sort((a, b) => b.score - a.score || a.timeMs - b.timeMs || (a.joinedAt || 0) - (b.joinedAt || 0));
+  const top = ps.slice(0, 5), keep = new Set(top.map(p => p.id));
   for (const [id, el] of laneEls) if (!keep.has(id)) { el.remove(); laneEls.delete(id); }
   top.forEach((p, i) => {
     let el = laneEls.get(p.id), isNew = !el;
@@ -622,7 +631,7 @@ function renderRace(){
       else gsap.fromTo(runner, { scale:1.35 }, { scale:1, duration:.6, ease:'elastic.out(1,.4)' });
     }
   });
-  $('#moreLanes').textContent = ps.length > 10 ? `+ ${ps.length - 10} more candidates climbing the ladder` : '';
+  $('#moreLanes').textContent = ps.length > 5 ? `Top 5 shown · + ${ps.length - 5} more candidates climbing the ladder` : '';
 
   // commentary from what changed since the last poll
   ps.forEach((p, i) => {
@@ -643,7 +652,7 @@ function renderRace(){
   const solved = classWords();
   ps.forEach(p => { const was = prev.get(p.id); if (!was || firstLoad) return;
     (p.words || []).filter(w => !was.words.includes(w)).forEach(w => { comment(p.done ? 'bonus' : 'word', p.name, 'word', Crossword.byId[w].word); Sound.queue('word', 500); }); });
-  drawCrossword($('#xwRace'), solved, 17);
+  drawCrossword($('#xwRace'), solved, 24);
   setXwCount($('#xwN'), solved.size);
   if (drawDashMys($('#mysRace'), solved)) { toast(`${Icons.svg('sparkle')} MYSTERY WORD: ${Crossword.phrase}!`, 'lead'); Sound.queue('hired', 300); confettiBurst(.4); }
 

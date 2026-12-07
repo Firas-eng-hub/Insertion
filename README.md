@@ -135,7 +135,7 @@ anyone else, and the traffic is tiny (a few requests per second). Before class:
   mostly from the waiting room: start the game soon after everyone has joined to keep it low. Check your
   Upstash plan's monthly allowance if you run many classes.
 - **Big screen:** the waiting room shows every seat up to 28, switches to compact seats up to 40, then
-  shows "+N more in the corridor". The race shows the top 10 lanes and "+N more climbing" for the rest
+  shows "+N more in the corridor". The race shows the top 5 lanes (leader always on top), with the live commentary underneath, and "+N more climbing" for the rest
   (each student still sees their own score and rank on their phone).
 - **Network:** school Wi-Fi or mobile data both work; a student who loses signal keeps playing, and their next
   answer sends their full score again.
