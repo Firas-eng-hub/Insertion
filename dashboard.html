@@ -144,6 +144,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .block .pl{font-size:84px;line-height:1;color:#fff;-webkit-text-stroke:3px #111;paint-order:stroke fill;text-shadow:5px 5px 0 #111}
 .block .ps{font-size:34px;margin-top:6px}
 .s1 .block{height:330px;background:#FFC83D}.s2 .block{height:240px;background:#D6DAE0}.s3 .block{height:170px;background:#F0A15E}
+.spot .rise{width:100%;display:flex;flex-direction:column;align-items:center;clip-path:inset(-400px -300px 0 -300px)}
+.spot .riser{display:flex;flex-direction:column;align-items:center}
+.spot .puff{position:absolute;left:50%;bottom:var(--bh);width:0;height:0;z-index:4;pointer-events:none}
+.spot .puff i{position:absolute;width:60px;height:60px;margin:-30px;border-radius:50%;background:#fff;border:4px solid #111;opacity:0}
+.s1{--bh:330px}.s2{--bh:240px}.s3{--bh:170px}
+.block::before{content:'';position:absolute;left:18px;right:18px;top:-5px;height:14px;background:#111;border-radius:0 0 10px 10px;transform-origin:top;transform:scaleY(var(--door,0))}
+.block{position:relative}
+.beam{position:absolute;left:760px;top:-120px;width:400px;height:1000px;pointer-events:none;opacity:0;transform-origin:top center;
+  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0) 85%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);mix-blend-mode:soft-light}
 .s1 .stamp{position:absolute;font-size:40px;right:-120px;top:70px;z-index:3;opacity:0;background:rgba(255,216,77,.6)}
 .awards{position:absolute;left:60px;top:120px;width:460px;display:flex;flex-direction:column;gap:18px}
 .award{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:20px}
@@ -253,6 +262,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <section class="view" id="v-podium">
     <div class="p-title" id="pTitle">AND THE JOB GOES TO…</div>
     <div class="awards" id="awards"></div>
+    <div class="beam" id="beam"></div>
     <div class="podium" id="podium"></div>
     <div class="card others" id="others"></div>
     <button class="big-btn blue small p-btn" id="newBtn"><i data-icon="refresh"></i> NEW GAME</button>
@@ -294,11 +304,45 @@ const Sound = { ctx:null, muted: localStorage.getItem('gh_dash_muted') === '1',
     case 'drum': for (let i=0;i<28;i++) this.noise(.06,.08+i*.006,260,i*.08); break;
     case 'fanfare': [[523,0],[659,.14],[784,.28],[1047,.46],[784,.64],[1047,.78]].forEach(([f,t],i)=>{ this.tone(f,i===5?.9:.18,'triangle',.16,t); this.tone(f/2,i===5?.9:.18,'sine',.08,t); }); break;
     case 'go': [392,523,659,784].forEach((f,i)=>this.tone(f,.25,'square',.07,i*.1)); break;
+    case 'whoosh': this.noise(.35,.25,1800); [300,450,700].forEach((f,i)=>this.tone(f,.12,'triangle',.08,.08+i*.06)); break;
   }} catch(e){} } };
+/* ---------- podium music: /podium-music.mp3 if you add one, otherwise a built-in victory loop ---------- */
+const Music = { on:false, audio:null, timer:0, synth:false };
+function startPodiumMusic(){
+  if (Music.on || Sound.muted) return; Music.on = true;
+  const a = new Audio('/podium-music.mp3'); a.loop = true; a.volume = 0; Music.audio = a;
+  const fallback = () => { if (Music.on && !Music.synth && Music.audio === a) { Music.audio = null; Music.synth = true; synthLoop(); } };
+  a.addEventListener('error', fallback, { once:true });
+  a.play().then(() => gsap.to(a, { volume:.55, duration:2 })).catch(fallback);
+}
+function stopPodiumMusic(){
+  Music.on = false; Music.synth = false; clearTimeout(Music.timer);
+  const a = Music.audio; Music.audio = null;
+  if (a) gsap.to(a, { volume:0, duration:.8, onComplete:() => a.pause() });
+}
+function synthLoop(){
+  if (!Music.on || Sound.muted || !Sound.ctx) return;
+  const b = 60 / 132, F = { G3:196, C4:261.6, D4:293.7, E4:329.6, F4:349.2, G4:392, A4:440, B4:493.9, C5:523.3, D5:587.3, E5:659.3, F5:698.5, G5:784, A5:880, C6:1046.5 };
+  const chords = [['C4','E4','G4','C4','G3'], ['F4','A4','C5','F4','C4'], ['G3','B4','D5','G3','D4'], ['C4','E4','G4','C4','G3']];
+  const mel = [['G4',.5],['C5',.5],['E5',.5],['G5',1],['E5',.5],['G5',1], ['F5',.5],['E5',.5],['F5',.5],['A5',1],['F5',.5],['C5',1],
+               ['D5',.5],['G5',.5],['F5',.5],['E5',.5],['D5',.5],['B4',.5],['G4',1], ['C5',.5],['E5',.5],['G5',.5],['C6',1.5],[null,1]];
+  chords.forEach(([r, c1, c2, , fifth], bar) => {
+    for (let k = 0; k < 4; k++) {
+      const t = (bar * 4 + k) * b;
+      Sound.tone(F[k % 2 ? fifth : r] / 2, b * .8, 'triangle', .12, t);                     // oom-pah bass
+      if (k % 2) { [c1, c2].forEach(n => Sound.tone(F[n], b * .3, 'square', .025, t)); }        // off-beat stabs
+      Sound.noise(.04, k % 2 ? .06 : .03, 7000, t + b / 2);                                    // hi-hat
+    }
+  });
+  let t = 0; mel.forEach(([n, d]) => { if (n) { Sound.tone(F[n], d * b * .9, 'triangle', .09, t); Sound.tone(F[n] * 2, d * b * .5, 'sine', .02, t); } t += d * b; });
+  Music.timer = setTimeout(synthLoop, 16 * b * 1000 - 30);
+}
+
 function drawMute(){ $('#muteBtn').innerHTML = Sound.muted
   ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>'
   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>'; }
-$('#muteBtn').onclick = () => { Sound.unlock(); Sound.muted = !Sound.muted; localStorage.setItem('gh_dash_muted', Sound.muted ? '1' : '0'); drawMute(); Sound.play('pop'); };
+$('#muteBtn').onclick = () => { Sound.unlock(); Sound.muted = !Sound.muted; localStorage.setItem('gh_dash_muted', Sound.muted ? '1' : '0'); drawMute(); Sound.play('pop');
+  if (Sound.muted) stopPodiumMusic(); else if (view === 'podium' && podiumShown) startPodiumMusic(); };
 drawMute();
 document.addEventListener('pointerdown', () => Sound.unlock());
 
@@ -361,6 +405,7 @@ function setView(v){
   if (!RM) gsap.fromTo('#v-' + v, { opacity:0, y:40 }, { opacity:1, y:0, duration:.6, ease:'power3.out' });
   if (v === 'race' && prev) { toast(Icons.svg('rocket') + ' THE JOB HUNT HAS STARTED!', 'lead'); confettiBurst(.3); }
   if (v === 'podium') podiumShown = false;
+  if (prev === 'podium') stopPodiumMusic();
 }
 
 /* ---------- lobby ---------- */
@@ -493,10 +538,11 @@ let podiumShown = false;
 async function renderPodium(){
   if (podiumShown) return; podiumShown = true;
   const ps = data.players, done = ps.filter(p => p.done);
-  const spot = (p, n) => p ? `<div class="spot s${n}"><div class="pav">${n === 1 ? `<span class="crown">${Icons.svg('crown')}</span>` : ''}${Icons.avatar(p.avatar)}</div>
-      <div class="pname">${esc(p.name)}</div><div class="pjob">${jobFor(p.score)}</div>
-      ${n === 1 ? '<div class="stamp">HIRED!</div>' : ''}<div class="block"><div class="pl">${n}</div><div class="ps">${p.score}/90</div></div></div>`
-    : `<div class="spot s${n}"><div class="pav">${Icons.svg('chair')}</div><div class="pname">Vacant</div><div class="pjob">&nbsp;</div><div class="block"><div class="pl">${n}</div></div></div>`;
+  const puff = '<div class="puff">' + '<i></i>'.repeat(7) + '</div>';
+  const spot = (p, n) => p ? `<div class="spot s${n}"><div class="rise"><div class="riser"><div class="pav">${n === 1 ? `<span class="crown">${Icons.svg('crown')}</span>` : ''}${Icons.avatar(p.avatar)}</div>
+      <div class="pname">${esc(p.name)}</div><div class="pjob">${jobFor(p.score)}</div></div></div>
+      ${n === 1 ? '<div class="stamp">HIRED!</div>' : ''}${puff}<div class="block"><div class="pl">${n}</div><div class="ps">${p.score}/90</div></div></div>`
+    : `<div class="spot s${n} vacant"><div class="rise"><div class="riser"><div class="pav">${Icons.svg('chair')}</div><div class="pname">Vacant</div><div class="pjob">&nbsp;</div></div></div>${puff}<div class="block"><div class="pl">${n}</div></div></div>`;
   $('#podium').innerHTML = spot(ps[1], 2) + spot(ps[0], 1) + spot(ps[2], 3);
 
   const awards = [];
@@ -513,29 +559,38 @@ async function renderPodium(){
     (ps.length > 10 ? `<div class="orow"><span></span><span></span><span>+ ${ps.length - 10} more</span></div>` : '') +
     `<div class="tally"><span><i class="dot g"></i>${c.HIRED || 0}</span><span><i class="dot y"></i>${c.WAITLISTED || 0}</span><span><i class="dot r"></i>${c.REJECTED || 0}</span></div>`;
 
-  if (RM) { gsap.set('.s1 .stamp', { opacity:1 }); return; }
+  if (RM) { gsap.set('.s1 .stamp', { opacity:1 }); startPodiumMusic(); return; }
   const tl = gsap.timeline();
-  gsap.set('.spot .pav, .spot .pname, .spot .pjob', { opacity:0 }); gsap.set('.block', { scaleY:0 }); gsap.set('.award, #others, #newBtn', { opacity:0 });
+  // everyone hides inside their podium block and rises through a trapdoor
+  gsap.set('.spot .riser', { y:(i, el) => el.offsetHeight + 110 }); gsap.set('.block', { scaleY:0 }); gsap.set('.award, #others, #newBtn, #beam', { opacity:0 });
   tl.fromTo('#pTitle', { y:-200, scale:.6 }, { y:0, scale:1, duration:.8, ease:'bounce.out' })
     .call(() => Sound.play('drum'))
-    .to('#pTitle', { scale:1.05, duration:.15, yoyo:true, repeat:9, ease:'sine.inOut' });
+    .to('#pTitle', { scale:1.05, duration:.15, yoyo:true, repeat:9, ease:'sine.inOut' })
+    .to('.block', { scaleY:1, duration:.6, stagger:.12, ease:'back.out(1.6)' }, '<');
   for (const n of [3, 2, 1]) {
-    const s = `.s${n}`;
-    tl.to(`${s} .block`, { scaleY:1, duration:.7, ease:'back.out(1.6)' }, n === 3 ? '+=.1' : '+=.5')
-      .fromTo(`${s} .pav`, { y:-500, opacity:1 }, { y:0, duration:.7, ease:'bounce.out' }, '-=.2')
-      .fromTo(`${s} .pname, ${s} .pjob`, { scale:0, opacity:0 }, { scale:1, opacity:1, duration:.4, ease:'back.out(2.5)', onStart:() => Sound.play('pop') }, '-=.25');
+    const s = `.s${n}`, empty = !!document.querySelector(`${s}.vacant`);
+    if (n === 1) tl.to('#beam', { opacity:1, duration:.4 }, '+=.4').fromTo('#beam', { scaleX:.2 }, { scaleX:1, duration:.6, ease:'power2.out' }, '<');
+    tl.to(`${s} .block`, { '--door':1, duration:.15, ease:'power2.in' }, n === 1 ? '+=.1' : n === 3 ? '+=.2' : '+=.6')
+      .call(() => Sound.play(empty ? 'bad' : 'whoosh'))
+      .fromTo(`${s} .puff i`, { x:0, y:0, scale:.2, opacity:1 },
+        { x:() => gsap.utils.random(-130, 130), y:() => gsap.utils.random(-90, -10), scale:() => gsap.utils.random(.8, 1.6), opacity:0, duration:.9, ease:'power2.out', stagger:.02, immediateRender:false }, '<')
+      .to(`${s} .riser`, { y:0, duration:empty ? .9 : .65, ease:empty ? 'power1.out' : 'back.out(1.5)' }, '<')
+      .to(`${s} .block`, { '--door':0, duration:.2 }, '-=.15')
+      .fromTo(`${s} .pav`, { scaleY:.85, scaleX:1.12 }, { scaleY:1, scaleX:1, duration:.5, ease:'elastic.out(1.3,.35)', transformOrigin:'50% 100%', onStart:() => Sound.play('pop') }, '-=.1');
   }
   tl.fromTo('.s1 .stamp', { scale:4, opacity:0, rotation:-30 }, { scale:1, opacity:1, rotation:-8, duration:.3, ease:'power4.in',
       onComplete(){ Sound.play('stamp'); Sound.play('fanfare'); bigConfetti(); gsap.fromTo('#stage', { x:-12 }, { x:0, duration:.5, ease:'elastic.out(1.4,.2)' }); } }, '+=.2')
-    .fromTo('.award', { x:-300, opacity:0 }, { x:0, opacity:1, duration:.6, stagger:.15, ease:'back.out(1.6)' }, '+=.3')
+    .call(() => startPodiumMusic(), null, '+=1.1')
+    .fromTo('.award', { x:-300, opacity:0 }, { x:0, opacity:1, duration:.6, stagger:.15, ease:'back.out(1.6)' }, '-=.8')
     .fromTo('#others', { x:300, opacity:0 }, { x:0, opacity:1, duration:.6, ease:'back.out(1.6)' }, '<')
     .to('#newBtn', { opacity:1, duration:.4 });
+  gsap.to('#beam', { rotation:3, duration:2.4, yoyo:true, repeat:-1, ease:'sine.inOut', delay:6 });
   gsap.to('.s1 .crown', { y:-10, rotation:8, duration:.8, yoyo:true, repeat:-1, ease:'sine.inOut', delay:6 });
 }
 
 /* ---------- toasts + confetti ---------- */
 async function toast(text, cls){
-  const t = document.createElement('div'); t.className = 'toast ' + (cls || ''); t.textContent = text; $('#toasts').appendChild(t);
+  const t = document.createElement('div'); t.className = 'toast ' + (cls || ''); t.innerHTML = text; $('#toasts').appendChild(t);
   if (RM) { await wait(2500); return t.remove(); }
   await gsap.fromTo(t, { y:-120, scale:.6, opacity:0 }, { y:0, scale:1, opacity:1, duration:.55, ease:'back.out(2)' });
   await gsap.to(t, { y:-40, opacity:0, duration:.4, delay:2.2 }); t.remove();

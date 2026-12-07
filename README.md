@@ -63,6 +63,12 @@ RESET_KEY=test npm run dev
 Then open http://localhost:3000 (game) and http://localhost:3000/dashboard (host key: `test`). To try it on a
 phone, use your computer's LAN IP instead of localhost.
 
+## Podium music
+
+The podium plays a built-in victory loop. To use your own track instead, add an MP3 named
+`podium-music.mp3` at the project root (next to `index.html`) and redeploy. It loops and fades in after the
+winner's fanfare, and the dashboard's mute button stops it.
+
 ## In class (dashboard flow)
 
 1. Open `/dashboard` on the PC (full screen, F11). Click 🔑 once and enter your `RESET_KEY`.
