@@ -2,7 +2,8 @@
 // Upstash Redis over REST when the Vercel integration variables exist, otherwise in-memory (local dev only).
 
 export const KEYS = { state: 'gethired:state', players: 'gethired:players' };
-export const AVATARS = ['🧑', '👩', '👨', '🧕', '👱‍♀️', '🧔'];
+export const AVATARS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+const LEGACY_AVATARS = { '🧑': 'a1', '👩': 'a2', '👨': 'a3', '🧕': 'a4', '👱‍♀️': 'a5', '🧔': 'a6' };
 export const MAX_TIME = 9 * 20000;
 
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -80,7 +81,7 @@ export const newRound = () => Date.now().toString(36) + Math.random().toString(3
 
 export function newPlayer({ id, name, avatar }) {
   return {
-    id, name: cleanName(name), avatar: AVATARS.includes(avatar) ? avatar : '🧑',
+    id, name: cleanName(name), avatar: AVATARS.includes(avatar) ? avatar : LEGACY_AVATARS[avatar] || 'a1',
     score: 0, step: 0, timeMs: 0, streak: 0, best: 0, last: null,
     done: false, result: null, joinedAt: Date.now(), at: null,
   };
