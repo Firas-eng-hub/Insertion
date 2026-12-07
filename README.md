@@ -63,11 +63,18 @@ RESET_KEY=test npm run dev
 Then open http://localhost:3000 (game) and http://localhost:3000/dashboard (host key: `test`). To try it on a
 phone, use your computer's LAN IP instead of localhost.
 
-## Podium music
+## Music and sound effects
 
-The podium plays a built-in victory loop. To use your own track instead, add an MP3 named
-`podium-music.mp3` at the project root (next to `index.html`) and redeploy. It loops and fades in after the
-winner's fanfare, and the dashboard's mute button stops it.
+The dashboard plays a built-in music loop on each screen: a calm lounge tune in the waiting room, a fast
+chase theme during the job hunt and a bouncy victory tune on the podium. Every answer also has its own sound
+on the big screen: a coin ding for +10, a boop for +5, a sad trombone for 0, plus sounds for streaks, a new
+leader, and HIRED / waitlisted / rejected results.
+
+Browsers only allow sound after a click, so click anywhere on the dashboard once (for example the key button)
+and the music starts. The speaker button mutes everything.
+
+To use your own tracks, add any of these MP3 files at the project root (next to `index.html`) and redeploy:
+`lobby-music.mp3`, `race-music.mp3`, `podium-music.mp3`. A missing file just falls back to the built-in loop.
 
 ## In class (dashboard flow)
 
