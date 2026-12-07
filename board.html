@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Hired · Live leaderboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Orbitron:wght@700;900&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Inter',system-ui,sans-serif;color:#fff;background:#07061a;overflow:hidden}
+.stage{position:fixed;inset:0;overflow:hidden;z-index:0}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift 22s ease-in-out infinite alternate}
+.blob:nth-child(1){width:55vw;height:55vw;background:#6d28d9;left:-15vw;top:-20vw}
+.blob:nth-child(2){width:45vw;height:45vw;background:#be185d;right:-10vw;bottom:-20vw;animation-delay:-7s}
+.blob:nth-child(3){width:35vw;height:35vw;background:#0891b2;left:35vw;top:30vh;opacity:.3;animation-delay:-14s}
+@keyframes drift{to{transform:translate(6vw,5vh) scale(1.2)}}
+.stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.6))}
+
+main{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:minmax(300px,38%) 1fr;gap:4vw;padding:4vh 4vw;align-items:center}
+.left{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2.4vh}
+h1{font-weight:900;font-size:clamp(38px,5.4vw,86px);line-height:.9;letter-spacing:-.02em}
+h1 span{display:block;background:linear-gradient(90deg,#facc15,#fb923c,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:clamp(14px,1.3vw,22px);color:#c4b5fd}
+.eras{display:flex;gap:8px;font-size:clamp(12px,1vw,16px)}
+.eras span{padding:5px 12px;border-radius:99px}
+.eras span:nth-child(1){background:#F3E9D2;color:#3B2F2F;font-family:'Special Elite'}
+.eras span:nth-child(2){background:#2563EB;font-weight:700}
+.eras span:nth-child(3){background:#0B0B1A;color:#22D3EE;border:1px solid #22D3EE;font-family:'Orbitron';box-shadow:0 0 12px rgba(34,211,238,.6)}
+.qr-frame{position:relative;padding:18px;border-radius:28px;background:#fff;width:min(30vw,52vh);aspect-ratio:1;
+  box-shadow:0 0 0 4px rgba(250,204,21,.9),0 0 40px rgba(250,204,21,.55),0 0 90px rgba(244,114,182,.45);animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 4px rgba(34,211,238,.9),0 0 50px rgba(34,211,238,.55),0 0 100px rgba(232,121,249,.45)}}
+#qr{width:100%;height:100%;display:grid;place-items:center;color:#111;font-weight:700}
+#qr svg{width:100%;height:100%;display:block}
+.scan{font-weight:900;font-size:clamp(22px,2.6vw,44px);display:flex;align-items:center;gap:12px}
+.scan .ph{display:inline-block;animation:wig 1.6s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg) translateY(-4px)}}
+#url{font-size:clamp(13px,1.1vw,18px);color:#a5b4fc;word-break:break-all}
+
+.right{display:flex;flex-direction:column;gap:2.2vh;min-width:0;height:100%;justify-content:center}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.head h2{font-size:clamp(22px,2.3vw,40px);font-weight:900;display:flex;align-items:center;gap:12px}
+.live{font-size:13px;font-weight:800;letter-spacing:.12em;padding:4px 10px;border-radius:99px;background:#dc2626;display:inline-flex;align-items:center;gap:6px}
+.live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.counters{display:flex;gap:12px}
+.ctr{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-weight:900;font-size:clamp(18px,1.8vw,30px)}
+.ctr small{font-size:12px;font-weight:700;color:#cbd5e1;letter-spacing:.06em}
+.ctr b{display:inline-block;min-width:1.2ch;text-align:center}
+#list{position:relative;display:flex;flex-direction:column;gap:1.1vh}
+.row{position:relative;overflow:hidden;display:grid;grid-template-columns:3.2em 2.4em 1fr auto auto;align-items:center;gap:14px;padding:1.1vh 20px;border-radius:18px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:clamp(16px,1.6vw,28px);backdrop-filter:blur(8px)}
+.row .rk{font-weight:900;color:#94a3b8;text-align:center}
+.row .av{font-size:1.3em;text-align:center}
+.row .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{font-size:.7em;color:#94a3b8;font-weight:700}
+.row .sc{font-weight:900;min-width:3.4em;text-align:right}
+.row .sc small{font-size:.55em;color:#94a3b8}
+.row .tag{width:.7em;height:.7em;border-radius:50%;display:inline-block;margin-right:10px;vertical-align:middle}
+.HIRED .tag{background:#4ade80;box-shadow:0 0 10px #4ade80}.WAITLISTED .tag{background:#facc15}.REJECTED .tag{background:#f87171}
+.row.r1{background:linear-gradient(90deg,rgba(250,204,21,.35),rgba(250,204,21,.08));border-color:rgba(250,204,21,.6)}
+.row.r2{background:linear-gradient(90deg,rgba(226,232,240,.3),rgba(226,232,240,.06));border-color:rgba(226,232,240,.5)}
+.row.r3{background:linear-gradient(90deg,rgba(251,146,60,.32),rgba(251,146,60,.06));border-color:rgba(251,146,60,.55)}
+.row.r1 .rk,.row.r2 .rk,.row.r3 .rk{font-size:1.4em}
+.row.r1::after,.row.r2::after,.row.r3::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);
+  transform:skewX(-20deg);animation:shimmer 3.2s ease-in-out infinite}
+.row.r2::after{animation-delay:.4s}.row.r3::after{animation-delay:.8s}
+@keyframes shimmer{0%{left:-40%}60%,100%{left:130%}}
+.empty{padding:6vh 20px;text-align:center;font-size:clamp(18px,1.8vw,28px);color:#c4b5fd;border:2px dashed rgba(196,181,253,.35);border-radius:20px}
+.empty .e{font-size:2.2em;display:block;margin-bottom:10px;animation:wig 2s infinite}
+.foot{display:flex;justify-content:space-between;align-items:center;color:#94a3b8;font-size:14px}
+#resetBtn{font:inherit;font-size:13px;color:#94a3b8;background:transparent;border:1px solid rgba(148,163,184,.35);border-radius:10px;padding:6px 12px;cursor:pointer;opacity:.5}
+#resetBtn:hover{opacity:1}
+
+#toasts{position:fixed;left:50%;top:3vh;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none}
+.toast{padding:14px 26px;border-radius:99px;font-weight:900;font-size:clamp(18px,2vw,32px);color:#052e16;background:linear-gradient(90deg,#4ade80,#a3e635);
+  box-shadow:0 14px 40px rgba(74,222,128,.5);white-space:nowrap}
+@media (max-width:820px){main{grid-template-columns:1fr;overflow:auto;height:auto;min-height:100%}body{overflow:auto}.qr-frame{width:min(70vw,320px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="stage"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
+<div id="toasts"></div>
+<main>
+  <section class="left">
+    <h1>GET<span>HIRED</span></h1>
+    <p class="sub">A time-machine job hunt</p>
+    <div class="eras"><span>🕰️ 1985</span><span>💻 Today</span><span>🤖 2040</span></div>
+    <div class="qr-frame"><div id="qr">Loading QR…</div></div>
+    <div class="scan"><span class="ph">📱</span> Scan to play</div>
+    <div id="url"></div>
+  </section>
+  <section class="right">
+    <div class="head">
+      <h2>🏆 Top 10 <span class="live"><i></i>LIVE</span></h2>
+      <div class="counters">
+        <div class="ctr">🟢 <b id="cH">0</b></div>
+        <div class="ctr">🟡 <b id="cW">0</b></div>
+        <div class="ctr">🔴 <b id="cR">0</b></div>
+      </div>
+    </div>
+    <div id="list"><div class="empty"><span class="e">⏳</span>Waiting for the first candidates…</div></div>
+    <div class="foot"><span id="total">0 players</span><button id="resetBtn" title="Clear all scores before class">Reset board</button></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+gsap.registerPlugin(Flip);
+
+/* QR code to the game */
+const gameUrl = location.origin + '/';
+$('#url').textContent = gameUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
+try {
+  const qr = qrcode(0, 'M'); qr.addData(gameUrl); qr.make();
+  $('#qr').innerHTML = qr.createSvgTag({ cellSize:8, margin:0, scalable:true });
+} catch(e) { $('#qr').textContent = gameUrl; }
+
+/* leaderboard */
+const seen = new Set();
+let first = true, counts = { HIRED:0, WAITLISTED:0, REJECTED:0 };
+const medal = i => ['🥇','🥈','🥉'][i] || (i + 1);
+const fmt = ms => (ms / 1000).toFixed(1) + 's';
+
+function rowHtml(p, i){
+  return `<span class="rk">${medal(i)}</span><span class="av">${esc(p.avatar || '🧑')}</span>
+    <span class="nm"><i class="tag"></i>${esc(p.name)}</span><span class="tm">${fmt(p.timeMs)}</span><span class="sc">${p.score}<small>/90</small></span>`;
+}
+
+function render(data){
+  const top = data.players.slice(0, 10), list = $('#list');
+  if (!top.length) {
+    list.innerHTML = '<div class="empty"><span class="e">⏳</span>Waiting for the first candidates…</div>';
+  } else {
+    list.querySelector('.empty')?.remove();
+    const state = Flip.getState(list.querySelectorAll('.row'));
+    const keep = new Set(top.map(p => p.id));
+    list.querySelectorAll('.row').forEach(r => { if (!keep.has(r.dataset.id)) r.remove(); });
+    top.forEach((p, i) => {
+      let r = list.querySelector(`.row[data-id="${CSS.escape(p.id)}"]`);
+      if (!r) { r = document.createElement('div'); r.dataset.id = p.id; r.dataset.flipId = p.id; }
+      r.className = `row ${p.result} ${i < 3 ? 'r' + (i + 1) : ''}`;
+      r.innerHTML = rowHtml(p, i);
+      list.appendChild(r);
+    });
+    if (!RM) Flip.from(state, { duration:.7, ease:'power3.inOut', absolute:false,
+      onEnter: els => gsap.fromTo(els, { x:120, opacity:0 }, { x:0, opacity:1, duration:.6, ease:'back.out(1.4)', stagger:.06 }) });
+  }
+
+  const c = data.counts || {};
+  [['HIRED','#cH'],['WAITLISTED','#cW'],['REJECTED','#cR']].forEach(([k, sel]) => {
+    const v = c[k] || 0;
+    if (v !== counts[k]) { $(sel).textContent = v; if (!first && !RM) gsap.fromTo($(sel).parentElement, { scale:1.35 }, { scale:1, duration:.6, ease:'elastic.out(1,.35)' }); }
+  });
+  counts = { HIRED:c.HIRED || 0, WAITLISTED:c.WAITLISTED || 0, REJECTED:c.REJECTED || 0 };
+  $('#total').textContent = `${data.total} player${data.total === 1 ? '' : 's'}`;
+
+  // toast for newly hired players (not on first load)
+  for (const p of data.players) {
+    if (seen.has(p.id)) continue;
+    seen.add(p.id);
+    if (!first && p.result === 'HIRED') toast(`🎉 ${p.name} just got HIRED!`);
+  }
+  first = false;
+}
+
+const queue = []; let toasting = false;
+function toast(text){ queue.push(text); if (!toasting) nextToast(); }
+async function nextToast(){
+  const text = queue.shift(); if (!text) { toasting = false; return; }
+  toasting = true;
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; $('#toasts').appendChild(t);
+  if (window.confetti && !RM) confetti({ particleCount:70, spread:80, origin:{ y:.1 }, colors:['#4ade80','#facc15','#fff'] });
+  await gsap.fromTo(t, { y:-80, opacity:0, scale:.8 }, { y:0, opacity:1, scale:1, duration:.5, ease:'back.out(2)' });
+  await gsap.to(t, { opacity:0, y:-30, duration:.4, delay:2.4 });
+  t.remove(); nextToast();
+}
+
+async function poll(){
+  try {
+    const r = await fetch('/api/score', { cache:'no-store' });
+    if (r.ok) render(await r.json());
+  } catch(e) {}
+  setTimeout(poll, 3000);
+}
+poll();
+
+$('#resetBtn').onclick = async () => {
+  const key = prompt('Reset key (RESET_KEY) to clear all scores:');
+  if (!key) return;
+  const r = await fetch('/api/score?reset=' + encodeURIComponent(key), { method:'POST' });
+  if (r.ok) { seen.clear(); first = true; $('#list').innerHTML = ''; render({ players:[], counts:{}, total:0 }); first = true; alert('Board cleared ✅'); }
+  else alert(r.status === 403 ? 'Wrong reset key ❌' : 'Reset failed (' + r.status + ')');
+};
+
+if (!RM) gsap.from('.left > *, .right > *', { y:30, opacity:0, duration:.7, stagger:.08, ease:'power3.out' });
+</script>
+</body>
+</html>
