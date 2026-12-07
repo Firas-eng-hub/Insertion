@@ -1,0 +1,82 @@
+// Game flow shared by the phones and the PC dashboard.
+//
+// GET  /api/game?lite=1  → { state, count }            (phones in the waiting room)
+// GET  /api/game         → { state, players, counts }  (dashboard)
+// POST /api/game  { action:'join', id, name, avatar }
+// POST /api/game  { action:'progress', id, name, avatar, score, step, timeMs, streak, best, last }
+// POST /api/game  { action:'check'|'lobby'|'start'|'end'|'open', key }   (host only, key = RESET_KEY)
+//
+// Phases: open (free play, phones start instantly) → lobby (phones wait) → playing → ended.
+import {
+  KEYS, redis, getState, setState, getPlayer, putPlayer, allPlayers, newPlayer, publicPlayer, counts,
+  cleanName, validId, validScore, readBody, newRound, MAX_TIME,
+} from './_store.js';
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const url = new URL(req.url, 'http://localhost');
+
+    if (req.method === 'GET') {
+      const state = await getState();
+      if (url.searchParams.has('lite')) {
+        return res.status(200).json({ state, count: await redis('HLEN', KEYS.players) });
+      }
+      const players = await allPlayers();
+      return res.status(200).json({ state, players: players.map(publicPlayer), counts: counts(players), total: players.length });
+    }
+
+    if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Method not allowed' }); }
+
+    let body;
+    try { body = await readBody(req); } catch { return res.status(400).json({ error: 'Invalid JSON' }); }
+    const { action } = body;
+
+    if (['check', 'lobby', 'start', 'end', 'open'].includes(action)) {
+      if (!process.env.RESET_KEY || body.key !== process.env.RESET_KEY) return res.status(403).json({ error: 'Wrong host key' });
+      const state = await getState();
+      if (action === 'check') return res.status(200).json({ ok: true, state });
+      if (action === 'lobby' || action === 'open') {
+        await redis('DEL', KEYS.players);
+        const next = { phase: action, round: newRound(), at: Date.now() };
+        await setState(next);
+        return res.status(200).json({ ok: true, state: next });
+      }
+      const next = { ...state, phase: action === 'start' ? 'playing' : 'ended', [action === 'start' ? 'startedAt' : 'endedAt']: Date.now() };
+      await setState(next);
+      return res.status(200).json({ ok: true, state: next });
+    }
+
+    if (!validId(body.id)) return res.status(400).json({ error: 'Invalid id' });
+
+    if (action === 'join') {
+      if (!cleanName(body.name)) return res.status(400).json({ error: 'Name required' });
+      const state = await getState();
+      let player = await getPlayer(body.id);
+      if (!player) { player = newPlayer(body); await putPlayer(player); }
+      return res.status(200).json({ state, player: publicPlayer(player) });
+    }
+
+    if (action === 'progress') {
+      const score = Number(body.score), step = Number(body.step), timeMs = Math.round(Number(body.timeMs));
+      if (!validScore(score) || !Number.isInteger(step) || step < 1 || step > 9 || score > step * 10) return res.status(400).json({ error: 'Invalid progress' });
+      let player = await getPlayer(body.id);
+      if (!player) { if (!cleanName(body.name)) return res.status(400).json({ error: 'Name required' }); player = newPlayer(body); }
+      if (player.done || step <= player.step) return res.status(200).json({ ok: true, ignored: true });
+      Object.assign(player, {
+        score, step,
+        timeMs: Number.isFinite(timeMs) ? Math.min(Math.max(timeMs, 0), MAX_TIME) : player.timeMs,
+        streak: Math.max(0, Math.min(9, Number(body.streak) | 0)),
+        best: Math.max(player.best, Math.min(9, Number(body.best) | 0)),
+        last: [0, 5, 10].includes(Number(body.last)) ? Number(body.last) : null,
+      });
+      await putPlayer(player);
+      return res.status(200).json({ ok: true });
+    }
+
+    return res.status(400).json({ error: 'Unknown action' });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+}
