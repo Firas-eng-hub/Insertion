@@ -63,6 +63,13 @@ RESET_KEY=test npm run dev
 Then open http://localhost:3000 (game) and http://localhost:3000/dashboard (host key: `test`). To try it on a
 phone, use your computer's LAN IP instead of localhost.
 
+## Questions
+
+Each era has a Before, During and After slot, and every slot has 3 possible questions (27 in total). Each
+student gets one random question per slot, so 9 questions per game, and students sitting next to each other
+usually get different ones. The answers are shuffled too. Edit or add questions in `index.html`: the
+`ERAS` list holds the first question of each slot and `BANK` holds the extra ones.
+
 ## Music and sound effects
 
 The dashboard plays a built-in music loop on each screen: a calm lounge tune in the waiting room, a fast

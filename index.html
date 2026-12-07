@@ -598,6 +598,88 @@ const ERAS = [
         { t:'Argue with the AI recruiter', p:0, why:'Arguing proves the exact weakness it pointed out.' } ]}
     ]}
 ];
+/* Extra questions: every student gets a random question for each slot (still Before/During/After in every era),
+   so neighbours usually see different questions. Add more here: { text, options:[{ t, p, why }×3] }. */
+const BANK = {
+  past:[
+    [ { text:"A friend says the post office is hiring.", options:[
+        { t:"Ask your friend to introduce you to the manager", p:10, why:"In 1985 a personal recommendation opened doors faster than anything." },
+        { t:"Write a letter asking for an application form", p:5, why:"Polite and proper, but slow. A personal introduction gets you noticed." },
+        { t:"Assume the job is already taken", p:0, why:"You never asked, so you never had a chance." } ]},
+      { text:"You need a typed CV, but you don't own a typewriter.", options:[
+        { t:"Use the library's typewriter and ask someone to check your spelling", p:10, why:"Resourceful and careful: a clean, typed CV looked professional." },
+        { t:"Write it by hand, neatly", p:5, why:"Neat handwriting was acceptable, but a typed CV stood out more." },
+        { t:"Send a messy handwritten note full of crossings-out", p:0, why:"A messy CV says \"I don't care\". It went straight in the bin." } ]} ],
+    [ { text:"The manager asks, \"Why do you want to work here?\"", options:[
+        { t:"Mention something specific you learned about the company", p:10, why:"Showing you did your homework proves real interest." },
+        { t:"\"I need a stable job.\"", p:5, why:"Honest, but it's about you, not about them." },
+        { t:"\"My mum told me to apply.\"", p:0, why:"Recruiters want your motivation, not your mum's." } ]},
+      { text:"Your bus breaks down and you're going to be late.", options:[
+        { t:"Call from a phone box to warn them and apologise", p:10, why:"Warning them early shows respect and responsibility." },
+        { t:"Arrive late and apologise at the door", p:5, why:"Apologising helps, but they waited without knowing why." },
+        { t:"Don't go at all", p:0, why:"No call, no show: that door is now closed." } ]} ],
+    [ { text:"Two weeks pass with no news.", options:[
+        { t:"Send one polite follow-up letter", p:10, why:"One polite reminder shows interest without pressure." },
+        { t:"Keep checking your mailbox", p:5, why:"Patience is fine, but a short follow-up could have helped." },
+        { t:"Show up at the office unannounced and demand an answer", p:0, why:"Demanding answers looks aggressive. They'll remember you, for the wrong reason." } ]},
+      { text:"They offer you the job by phone, but the salary is low.", options:[
+        { t:"Thank them and politely ask if the salary can be discussed", p:10, why:"Grateful and confident: asking politely is professional." },
+        { t:"Accept immediately", p:5, why:"You got the job, but you never found out if you could earn more." },
+        { t:"Hang up on them", p:0, why:"Offer gone. And they will tell other managers about it." } ]} ] ],
+  present:[
+    [ { text:"The job ad asks for skills you only partly have.", options:[
+        { t:"Apply and honestly highlight the related skills you do have", p:10, why:"Few people match 100%. Honest, related skills get interviews." },
+        { t:"Apply with the same generic CV you send everywhere", p:5, why:"Better than nothing, but a CV made for this job works much better." },
+        { t:"Lie on your CV", p:0, why:"Lies are easy to check today and get you fired later." } ]},
+      { text:"The recruiter will probably look you up online.", options:[
+        { t:"Clean up your social media and update LinkedIn", p:10, why:"Your online profile is your first impression now. Make it count." },
+        { t:"Set all your accounts to private", p:5, why:"Safe, but they find nothing good about you either." },
+        { t:"Keep the party photo as your profile picture", p:0, why:"The recruiter saw it. So did their whole team." } ]} ],
+    [ { text:"Your Wi-Fi freezes in the middle of an answer.", options:[
+        { t:"Rejoin quickly (use your phone's hotspot), apologise and continue", p:10, why:"Calm under pressure, with a backup plan: that's what they want to see." },
+        { t:"Wait and hope it comes back", p:5, why:"It came back, but you lost time and looked unprepared." },
+        { t:"Leave the call and never rejoin", p:0, why:"Technical problems happen. Disappearing is what they remember." } ]},
+      { text:"They ask, \"Tell me about a weakness.\"", options:[
+        { t:"Name a real weakness and say how you're improving it", p:10, why:"Self-awareness plus a plan to improve is exactly the right answer." },
+        { t:"\"I'm a perfectionist.\"", p:5, why:"Recruiters hear this all day. It sounds rehearsed." },
+        { t:"\"I have no weaknesses.\"", p:0, why:"Everyone has weaknesses. This sounds arrogant or dishonest." } ]} ],
+    [ { text:"The interview went well. What now?", options:[
+        { t:"Send a short thank-you email within 24 hours", p:10, why:"Quick, polite and memorable: it keeps you top of mind." },
+        { t:"Send a LinkedIn connection request with no message", p:5, why:"A connection is nice, but a short note would mean much more." },
+        { t:"Send 5 follow-up emails the same day", p:0, why:"Five emails in one day feels like spam, not motivation." } ]},
+      { text:"You get an offer, but you're still waiting to hear from another company.", options:[
+        { t:"Thank them and politely ask for a few days to decide", p:10, why:"Honest and professional. Most companies accept a short delay." },
+        { t:"Say yes without thinking", p:5, why:"A job is good news, but big decisions deserve a moment." },
+        { t:"Accept now and cancel later if the other company says yes", p:0, why:"Breaking a promise burns bridges. Industries are smaller than you think." } ]} ] ],
+  future:[
+    [ { text:"An AI scans your online footprint before the interview.", options:[
+        { t:"Make sure your portfolio and profiles show your real projects", p:10, why:"Real, visible work is the best proof in a world of AI screening." },
+        { t:"Hide everything", p:5, why:"Nothing bad shows up, but nothing good does either." },
+        { t:"Buy fake reviews and skill badges", p:0, why:"The AI detects fakes in seconds. Instant rejection." } ]},
+      { text:"The job needs a skill that didn't exist 2 years ago.", options:[
+        { t:"Take a short online course and build a small project with it", p:10, why:"Learning fast and proving it with a project is the #1 future skill." },
+        { t:"Watch one video about it", p:5, why:"A start, but one video won't convince anyone." },
+        { t:"\"I'll learn it on the job.\"", p:0, why:"They need someone who already started learning." } ]} ],
+    [ { text:"In the VR interview, your avatar can look like anything.", options:[
+        { t:"A professional avatar that looks like you", p:10, why:"Even in VR, being recognisable and professional builds trust." },
+        { t:"A cool cartoon version of yourself", p:5, why:"Fun, but it might not be taken seriously for this job." },
+        { t:"A dragon in sunglasses", p:0, why:"Memorable, yes. Hired, no." } ]},
+      { text:"The AI asks how you'd work with a robot teammate.", options:[
+        { t:"Explain how you'd split the work: the robot does repetitive tasks, you do the creative and human ones", p:10, why:"Knowing what humans do best next to machines is the future of work." },
+        { t:"\"I'd let the robot do everything.\"", p:5, why:"Then why would they need you?" },
+        { t:"\"I'd just ignore the robot.\"", p:0, why:"Refusing to work with your team, human or not, is a red flag." } ]} ],
+    [ { text:"The AI says you're \"a good match, but not yet.\"", options:[
+        { t:"Ask which skills to build and make a plan", p:10, why:"\"Not yet\" is an invitation. A plan turns it into a \"yes\"." },
+        { t:"Wait for them to contact you again", p:5, why:"They might, but improving first makes it far more likely." },
+        { t:"Make a fake profile and apply again", p:0, why:"Identity checks in 2040 catch this instantly. You're blocked now." } ]},
+      { text:"You're hired! Your first day starts with an AI mentor.", options:[
+        { t:"Ask questions, take notes, and also meet your human team", p:10, why:"Use the AI to learn, and the people to belong. Perfect start." },
+        { t:"Do only what the AI tells you", p:5, why:"You'll learn the tasks, but not the people you work with." },
+        { t:"Skip the onboarding", p:0, why:"Skipping day one means struggling on day two." } ]} ] ]
+};
+ERAS.forEach(e => e.scenarios.forEach((sc, j) => { sc.variants = [{ text:sc.text, options:sc.options }, ...BANK[e.key][j]]; }));
+// one random question per slot for this student
+const pickQuestions = () => ERAS.map(e => e.scenarios.map(sc => Math.floor(Math.random() * sc.variants.length)));
 const STAGE_LABEL = { Before:'Before the interview', During:'During the interview', After:'After the interview' };
 const AVATARS = Icons.ids;
 const avatarId = v => Icons.legacy[v] || (AVATARS.includes(v) ? v : AVATARS[0]);
@@ -823,6 +905,7 @@ async function start(){
   beginGame();
 }
 function beginGame(){
+  S.picks = pickQuestions();
   $('#hudName').textContent = S.name; $('#hudFace').innerHTML = Icons.avatar(S.avatar); $('#scoreNum').textContent = '0';
   document.body.classList.remove('onfire');
   playEra(0);
@@ -1003,7 +1086,7 @@ function typeText(el, str){
 
 async function playStage(j){
   S.stage = j; S.locked = true;
-  const era = ERAS[S.era], sc = era.scenarios[j];
+  const era = ERAS[S.era], slot = era.scenarios[j], sc = { stage:slot.stage, ...slot.variants[(S.picks || [])[S.era]?.[j] || 0] };
   document.querySelectorAll('.dot').forEach((d, k) => { d.classList.toggle('done', k < j); d.classList.toggle('now', k === j); });
   $('#stageTag').textContent = STAGE_LABEL[sc.stage];
   $('#fb').className = '';
