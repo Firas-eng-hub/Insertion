@@ -314,6 +314,28 @@ body.era-past .tl{background:#fbf5e6;border-radius:3px}
 .bonus-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #111}
 .bonus-btn small{display:block;font-weight:700;font-size:12px;opacity:.75}
 .bonus-btn[hidden]{display:none}
+/* host ended the game: look at the big screen */
+#hostEnd{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;
+  background:radial-gradient(circle at 50% 35%,#3b2a8a,#120d33 70%);color:#fff}
+#hostEnd.on{display:flex}
+.he-eye{width:120px;height:120px}
+.he-eye svg{width:100%;height:100%}
+.he-t{font-family:'Bowlby One',var(--ft);font-size:34px;line-height:1.05;color:#FFD84D;text-shadow:3px 3px 0 #E8402F}
+.he-s{font-weight:900;font-size:22px;display:flex;align-items:center;gap:8px}
+.he-up{display:inline-block;font-size:30px;animation:heUp 1s ease-in-out infinite}
+@keyframes heUp{0%,100%{transform:translateY(4px)}50%{transform:translateY(-8px)}}
+.he-me{font-weight:800;font-size:16px;opacity:.85;min-height:1.3em}
+.he-win{display:none;flex-direction:column;align-items:center;gap:6px;background:#fff;color:#111;border:3px solid #111;border-radius:20px;box-shadow:0 6px 0 #E8402F;padding:16px 22px;width:min(320px,90%)}
+.he-win.on{display:flex}
+.he-win small{font-family:'Bowlby One',var(--ft);font-size:14px;letter-spacing:.08em;color:#E8402F}
+.he-win .wav{display:block;width:84px;height:84px;font-size:76px;line-height:1}
+.he-win .wav svg,.he-win .wav img{width:100%;height:100%;display:block}
+#hostEnd.won .he-eye{width:70px;height:70px}
+#hostEnd.won .he-t{font-size:26px}
+.he-win b{font-family:'Permanent Marker',cursive;font-size:32px;color:#1b2a8a}
+.he-win .wme{font-weight:800;font-size:15px;color:#444}
+.he-btn{display:none;width:min(320px,90%);font-size:18px}
+.he-btn.on{display:block}
 /* bonus sheet */
 #bonus{position:fixed;inset:0;z-index:80;background:#1e1b4b;color:#fff;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 18px 28px;display:none;flex-direction:column;gap:14px;
   --ink:#fff;--muted:rgba(255,255,255,.7);--accent:#facc15;--card:rgba(255,255,255,.1);--card-ink:#fff;--line:rgba(255,255,255,.3)}
@@ -696,6 +718,16 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
   </section>
 </div>
 
+<!-- THE HOST PRESSED "REVEAL THE PODIUM": everyone looks at the big screen -->
+<div id="hostEnd" aria-live="assertive">
+  <div class="he-eye" id="heEye"></div>
+  <div class="he-t" id="heT">THE RECRUITER<br>HAS DECIDED!</div>
+  <div class="he-s" id="heS">Look at the big screen <span class="he-up">↑</span></div>
+  <div class="he-me" id="heMe"></div>
+  <div class="he-win" id="heWin"></div>
+  <button class="cta he-btn" id="heBtn"></button>
+</div>
+
 <!-- BONUS WORDS (after the game: no points, fills the class crossword) -->
 <div id="bonus" aria-hidden="true">
   <div class="bn-top"><div><b>BONUS WORDS</b><span>No points. Every word you crack fills the class crossword.</span></div><button class="bn-x" id="bnClose">Done</button></div>
@@ -1070,6 +1102,7 @@ async function start(){
   beginGame();
 }
 function beginGame(){
+  S.ended = false; S.inGame = true; watchForEnd();
   S.picks = pickQuestions();
   $('#hudName').textContent = S.name; $('#hudFace').innerHTML = Icons.avatar(S.avatar); $('#scoreNum').textContent = '0';
   document.body.classList.remove('onfire');
@@ -1256,6 +1289,7 @@ async function warp(i){
    GAME LOOP
    ===================================================================== */
 async function playEra(i){
+  if (S.ended) return;
   S.era = i; const era = ERAS[i];
   setEra(era.key);
   document.body.classList.add('playing');
@@ -1291,6 +1325,7 @@ function renderTimer(rem){
   document.body.classList.toggle('danger', rem < 5000 && rem > 0);
 }
 function startTimer(){
+  if (S.ended) return;
   T.t0 = performance.now(); T.on = true; T.lastSec = 99;
   const loop = () => { if (!T.on) return; const rem = Math.max(0, S.dur - (performance.now() - T.t0)); renderTimer(rem);
     if (rem <= 0) return (S.onTimeout || timeUp)(); T.raf = requestAnimationFrame(loop); };
@@ -1316,6 +1351,7 @@ function typeText(el, str){
 }
 
 async function playStage(j){
+  if (S.ended) return;
   S.stage = j; S.locked = true;
   const era = ERAS[S.era], slot = era.scenarios[j];
   const sc = { stage:slot.stage, type:slot.type, ...slot.variants[(S.picks || [])[S.era]?.[j] || 0] };
@@ -1649,7 +1685,7 @@ function renderTiles(sc, box){
 const RENDER = { qcm:renderQcm, pack:renderPack, bin:renderBin, spot:renderSpot, order:renderOrder, tiles:renderTiles };
 
 $('#nextBtn').onclick = async () => {
-  if ($('#nextBtn').style.opacity === '0') return;
+  if ($('#nextBtn').style.opacity === '0' || S.ended) return;
   vibrate(20); Sound.play('tap');
   gsap.to('#nextBtn', { scale:.94, duration:.08, yoyo:true, repeat:1 });
   if (!RM) await gsap.to('.q-area, #answers, #fb', { opacity:0, y:-24, duration:.28, stagger:.04, ease:'power2.in' });
@@ -1662,6 +1698,8 @@ $('#nextBtn').onclick = async () => {
    RESULT
    ===================================================================== */
 async function finish(){
+  if (S.ended) return;
+  S.inGame = false;
   document.body.classList.remove('playing','onfire','danger');
   setEra('none');
   show('s-wait');
@@ -1841,6 +1879,67 @@ $('#bnClose').onclick = async () => {
   $('#bonus').classList.remove('on'); $('#bonus').setAttribute('aria-hidden', 'true'); gsap.set('#bonus', { y:0 });
   XW.cur = null; drawResultXw();
 };
+
+/* =====================================================================
+   HOST ENDS THE GAME ("Reveal the podium"): every phone stops and looks at the big screen
+   ===================================================================== */
+let endWatch = 0, endGen = 0;
+const WINNER_DELAY = 19000;   // the big screen crowns #1 about 17–19 s after the host clicks (with the reveal song)
+function watchForEnd(){
+  clearTimeout(endWatch); const gen = ++endGen, round = S.round;
+  const loop = async () => {
+    if (gen !== endGen) return;
+    const on = ['s-play','s-wait','s-result'].some(id => $('#' + id).classList.contains('active'));
+    if (on) try {
+      const d = await api('/api/game?lite=1', null, 4000);
+      if (gen !== endGen) return;
+      if (d.state.round === round && d.state.phase === 'ended') return hostEnded();
+      if (d.state.round !== round) return;   // a new game started: nothing to watch any more
+    } catch(e){}
+    endWatch = setTimeout(loop, 4000 + Math.random() * 2000);
+  };
+  endWatch = setTimeout(loop, 4000 + Math.random() * 2000);
+}
+async function hostEnded(){
+  endGen++;
+  const midGame = !!S.inGame;
+  let submitting = XW.submitting || Promise.resolve(null), result = resultFor(S.score);
+  if (midGame && !S.ended) {
+    S.ended = true; S.inGame = false; stopTimer(); S.locked = true;
+    gsap.killTweensOf('#warp, #warp *'); gsap.set('#warp', { display:'none' });
+    document.body.classList.remove('playing','onfire','danger');
+    submitting = S.counted ? submit(result) : Promise.resolve(null);   // the score so far is final
+  }
+  $('#bonus').classList.remove('on');
+  $('#heEye').innerHTML = `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="46" ry="30" fill="#fff" stroke="#111" stroke-width="5"/><circle id="hePupil" cx="50" cy="50" r="16" fill="#1b2a8a"/><circle cx="56" cy="44" r="5" fill="#fff"/></svg>`;
+  $('#heMe').textContent = midGame ? `Game over! You finished with ${S.score}/90.` : `You scored ${S.score}/90.`;
+  $('#heWin').classList.remove('on'); $('#heBtn').classList.remove('on'); $('#hostEnd').classList.remove('won');
+  $('#hostEnd').classList.add('on');
+  vibrate([80,50,80]); Sound.play('drum');
+  if (!RM) {
+    gsap.fromTo('#hostEnd > *', { y:40, opacity:0 }, { y:0, opacity:1, duration:.5, stagger:.12, ease:'back.out(1.8)' });
+    gsap.to('#heEye svg', { scaleY:.1, duration:.12, yoyo:true, repeat:1, repeatDelay:2.5, delay:1, transformOrigin:'50% 50%', repeatRefresh:true });
+    gsap.to('#hePupil', { attr:{ cy:38 }, duration:.6, yoyo:true, repeat:-1, ease:'sine.inOut' });
+  }
+  await wait(WINNER_DELAY);
+  // the big screen has crowned the winner by now: show it here too
+  try {
+    const d = await api('/api/game', null, 6000), ps = d.players || [], w = ps[0], me = ps.findIndex(p => p.id === playerId);
+    if (w) {
+      $('#heWin').innerHTML = `<small>THE JOB GOES TO</small><span class="wav">${Icons.avatar(w.avatar)}</span><b>${esc(w.name)}</b>`
+        + `<span class="wme">${w.id === playerId ? 'That\'s YOU! Congratulations!' : me >= 0 ? `You finished #${me + 1} of ${ps.length}` : ''}</span>`;
+      $('#heWin').classList.add('on'); $('#hostEnd').classList.add('won');
+      if (w.id === playerId) { Sound.play('fanfare'); bigConfetti(); } else Sound.play('chime');
+      if (!RM) gsap.fromTo('#heWin', { scale:.4, opacity:0 }, { scale:1, opacity:1, duration:.6, ease:'back.out(2)' });
+    }
+  } catch(e){}
+  $('#heBtn').innerHTML = midGame ? 'See my result card' : 'Back to my card';
+  $('#heBtn').classList.add('on');
+  $('#heBtn').onclick = () => {
+    Sound.play('tap'); $('#hostEnd').classList.remove('on');
+    if (midGame) { setEra('none'); reveal(result, submitting); }
+  };
+}
 
 function bigConfetti(){
   if (RM || !window.confetti) return;
