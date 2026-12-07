@@ -66,6 +66,7 @@ phone, use your computer's LAN IP instead of localhost.
 ## In class (dashboard flow)
 
 1. Open `/dashboard` on the PC (full screen, F11). Click 🔑 once and enter your `RESET_KEY`.
+2. To remove someone from the waiting room (wrong name, duplicate, joke name), hover over their seat and click the red ✕. Their phone goes back to the start screen and they can join again.
 2. Click **🚪 Open the waiting room** (or **🔄 New game** from the podium). This clears the last game.
 3. Students scan the QR code, pick an avatar and type their name. Their phones show "You're in!" and
    they pop into the waiting room on the big screen.
