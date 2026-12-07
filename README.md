@@ -60,7 +60,7 @@ Vercel scores would get lost between function instances.
 RESET_KEY=test npm run dev
 ```
 
-Then open http://localhost:3000 (game) and http://localhost:3000/board (board). To try it on a
+Then open http://localhost:3000 (game) and http://localhost:3000/dashboard (host key: `test`). To try it on a
 phone, use your computer's LAN IP instead of localhost.
 
 ## In class (dashboard flow)
