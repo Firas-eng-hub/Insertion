@@ -79,6 +79,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .seat .kick:hover{background:#d61f1f}
 .seat .nm{font-family:'Permanent Marker';font-size:22px;color:#1b2a8a;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
 @keyframes bob{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -6px;rotate:4deg}}
+.seats.compact{grid-template-columns:repeat(8,1fr);gap:10px;padding:18px 24px}
+.seats.compact .seat{height:88px;border-width:3px;border-radius:14px;box-shadow:4px 4px 0 #111}
+.seats.compact .seat .av{font-size:36px}
+.seats.compact .seat .nm{font-size:17px;max-width:104px;margin-top:2px}
+.seats.compact .seat .kick{width:28px;height:28px;font-size:14px;top:4px;right:4px}
+.seats.compact .more{grid-column:span 8;font-size:22px}
+.db-warn{position:fixed;left:520px;top:14px;z-index:60;display:none;align-items:center;gap:14px;background:#FF4D4D;color:#fff;border:4px solid #111;border-radius:16px;box-shadow:6px 6px 0 #111;padding:12px 26px;font-weight:900;font-size:22px;max-width:1160px}
+.db-warn b{font-family:'Bowlby One';font-weight:400;font-size:26px;white-space:nowrap}
+.db-warn.on{display:flex}
 .more{grid-column:span 7;text-align:center;font-weight:900;font-size:26px}
 .empty{position:absolute;left:0;right:0;top:200px;text-align:center;font-weight:800;font-size:38px;color:#666}
 .empty .cr{display:block;font-size:90px;animation:hop 1s ease-in-out infinite}
@@ -88,12 +97,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .open-banner{position:absolute;left:770px;width:1080px;top:-6px;text-align:center;font-weight:900;font-size:22px;display:none}
 
 /* race */
-.lanes-wrap{position:absolute;left:50px;top:10px;width:1380px;height:820px;padding:0 24px;overflow:hidden}
+.lanes-wrap{position:absolute;left:50px;top:10px;width:1380px;height:860px;padding:0 24px;overflow:hidden}
 .axis{position:relative;height:92px;margin-left:338px;width:820px;border-bottom:4px dashed #111}
 .mile{position:absolute;bottom:8px;transform:translateX(-50%);text-align:center;font-weight:900;font-size:19px;white-space:nowrap}
 .mile i{display:block;font-style:normal;font-size:34px}
 .mile.hired{color:#12a150}
-.hired-line{position:absolute;top:92px;bottom:20px;border-left:5px dashed #12a150;z-index:0;opacity:.7}
+.hired-line{position:absolute;top:92px;bottom:50px;border-left:5px dashed #12a150;z-index:0;opacity:.7}
 .lanes{position:relative;height:710px;margin-top:8px}
 .lane{position:absolute;left:0;right:0;height:64px;display:grid;grid-template-columns:64px 240px 820px 150px;gap:0 10px;align-items:center;
   background:#fff;border:4px solid #111;border-radius:18px;box-shadow:5px 5px 0 #111;padding:0 10px;overflow:hidden}
@@ -117,7 +126,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .st small{display:block;font-size:13px;color:#666;font-weight:800}
 .res{display:inline-block;font-family:'Bowlby One';font-size:15px;border:3px solid currentColor;border-radius:8px;padding:0 6px;rotate:-8deg}
 .res.HIRED{color:#12a150}.res.WAITLISTED{color:#c58a00}.res.REJECTED{color:#E8402F}
-.more-lanes{position:absolute;left:0;right:0;bottom:0;text-align:center;font-weight:900;font-size:22px}
+.more-lanes{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-weight:900;font-size:22px}
 .side{position:absolute;right:50px;top:10px;width:420px;height:820px;display:flex;flex-direction:column;gap:22px}
 .feed{flex:1;overflow:hidden;display:flex;flex-direction:column}
 .feed h3,.stats h3,.xwc h3{font-family:'Bowlby One';font-size:28px;padding:14px 20px;border-bottom:5px solid #111;background:#111;color:#FFD84D;border-radius:20px 20px 0 0}
@@ -250,6 +259,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   </header>
 
   <!-- LOBBY -->
+  <div class="db-warn" id="dbWarn" role="alert"><b>DATABASE NOT CONNECTED</b><span>Connect Upstash Redis in Vercel → Storage before class, then redeploy. Until then phones may not see each other's scores.</span></div>
   <section class="view" id="v-lobby">
     <div class="card qr-card">
       <div class="qr-head"><span class="ph"><i data-icon="phone"></i></span> SCAN TO PLAY</div>
@@ -485,6 +495,7 @@ function setView(v){
 
 /* ---------- lobby ---------- */
 const seatEls = new Map();
+const box0 = () => $('#seats');
 function renderLobby(){
   const ps = [...data.players].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
   const open = data.state.phase === 'open';
@@ -499,7 +510,10 @@ function renderLobby(){
     if (!RM) gsap.fromTo('.count', { scale:1.25 }, { scale:1, duration:.6, ease:'elastic.out(1,.4)' });
   }
   $('#empty').style.display = n ? 'none' : 'block';
-  const shown = ps.slice(0, 27), keep = new Set(shown.map(p => p.id)), box = $('#seats');
+  // Up to 28 normal seats; a bigger class gets compact seats (8×5 = 40) so everyone sees themselves arrive.
+  const compact = n > 28, cap = compact ? 39 : 27, all = n <= (compact ? 40 : 28);
+  box0().classList.toggle('compact', compact);
+  const shown = all ? ps : ps.slice(0, cap), keep = new Set(shown.map(p => p.id)), box = $('#seats');
   for (const [id, el] of seatEls) if (!keep.has(id)) { el.remove(); seatEls.delete(id); }
   box.querySelector('.more')?.remove();
   shown.forEach(p => {
@@ -510,7 +524,7 @@ function renderLobby(){
     box.appendChild(el); seatEls.set(p.id, el);
     if (!firstLoad) { Sound.play('pop'); if (!RM) gsap.fromTo(el, { scale:0, rotation:gsap.utils.random(-30, 30) }, { scale:1, rotation:0, duration:.6, ease:'back.out(2.2)' }); }
   });
-  if (n > 27) { const m = document.createElement('div'); m.className = 'more'; m.innerHTML = `+ ${n - 27} more in the corridor ${Icons.svg('walk')}`; box.appendChild(m); }
+  if (!all) { const m = document.createElement('div'); m.className = 'more'; m.innerHTML = `+ ${n - cap} more in the corridor ${Icons.svg('walk')}`; box.appendChild(m); }
 }
 
 async function kick(p, el){
@@ -729,6 +743,8 @@ async function poll(once){
     const r = await fetch('/api/game', { cache:'no-store' });
     if (r.ok) {
       data = await r.json();
+      // In-memory storage is only safe on a laptop; on a real deployment it means the database isn't connected.
+      $('#dbWarn').classList.toggle('on', data.storage === 'memory' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
       if (data.state.round !== round) { // new game: clear everything
         round = data.state.round; seatEls.forEach(e => e.remove()); seatEls.clear(); laneEls.forEach(e => e.remove()); laneEls.clear();
         prev.clear(); leader = null; $('#feed').innerHTML = ''; podiumShown = false;
