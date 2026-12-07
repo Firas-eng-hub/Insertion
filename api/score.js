@@ -4,7 +4,7 @@
 // POST /api/score?reset=KEY  → clears everything and returns to free play (KEY must equal RESET_KEY)
 import {
   KEYS, redis, setState, getPlayer, putPlayer, allPlayers, newPlayer, publicPlayer, counts,
-  cleanName, validId, validScore, readBody, newRound, resultFor, MAX_TIME,
+  cleanName, validId, validScore, readBody, newRound, resultFor, MAX_TIME, validWord,
 } from './_store.js';
 
 export default async function handler(req, res) {
@@ -42,6 +42,7 @@ export default async function handler(req, res) {
         result: resultFor(score), // computed here, never trusted from the client
         best: Math.max(player.best || 0, Math.min(9, Number(body.best) | 0)), streak: 0, at: Date.now(),
       });
+      if (Array.isArray(body.words)) player.words = [...new Set([...(player.words || []), ...body.words.filter(validWord)])].slice(0, 9);
       await putPlayer(player);
       return res.status(201).json({ ok: true, saved: true, player: publicPlayer(player) });
     }

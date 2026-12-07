@@ -3,14 +3,14 @@
 // GET  /api/game?lite=1&id=ID  → { state, count, here }  (phones in the waiting room; here=false once removed)
 // GET  /api/game         → { state, players, counts }  (dashboard)
 // POST /api/game  { action:'join', id, name, avatar }
-// POST /api/game  { action:'progress', id, name, avatar, score, step, timeMs, streak, best, last }
+// POST /api/game  { action:'progress', id, name, avatar, score, step, timeMs, streak, best, last, word? }  (word = crossword id solved)
 // POST /api/game  { action:'check'|'lobby'|'start'|'end'|'open', key }   (host only, key = RESET_KEY)
 // POST /api/game  { action:'kick', key, id }                               (host only: remove a player)
 //
 // Phases: open (free play, phones start instantly) → lobby (phones wait) → playing → ended.
 import {
   KEYS, redis, getState, setState, getPlayer, putPlayer, allPlayers, newPlayer, publicPlayer, counts,
-  cleanName, validId, validScore, readBody, newRound, MAX_TIME,
+  cleanName, validId, validScore, readBody, newRound, MAX_TIME, validWord,
 } from './_store.js';
 
 export default async function handler(req, res) {
@@ -81,6 +81,7 @@ export default async function handler(req, res) {
         best: Math.max(player.best, Math.min(9, Number(body.best) | 0)),
         last: [0, 5, 10].includes(Number(body.last)) ? Number(body.last) : null,
       });
+      if (validWord(body.word)) player.words = [...new Set([...(player.words || []), body.word])];
       await putPlayer(player);
       return res.status(200).json({ ok: true });
     }

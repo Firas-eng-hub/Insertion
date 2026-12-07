@@ -63,6 +63,43 @@ RESET_KEY=test npm run dev
 Then open http://localhost:3000 (game) and http://localhost:3000/dashboard (host key: `test`). To try it on a
 phone, use your computer's LAN IP instead of localhost.
 
+## Questions
+
+Each era has a Before, During and After slot. Every slot uses one question format and has 3 possible questions;
+each student gets one random question per slot (9 per game), so neighbours usually see different ones.
+
+| Era | Before | During | After |
+|---|---|---|---|
+| 1985 | Pack your bag | Word tiles | Multiple choice |
+| Today | Keep or bin | Spot the mistake | Word tiles |
+| 2040 | Put it in order | Word tiles | Multiple choice |
+
+- **Pack your bag** (20 s): tap the 3 useful items out of 6. 3 right = +10, 2 right = +5.
+- **Keep or bin** (20 s): swipe 4 cards right (keep) or left (bin), or use the buttons. 4 right = +10, 3 right = +5.
+- **Spot the mistake** (20 s): tap the biggest mistake in an email, CV or video-call screen. Each line scores 10, 5 or 0.
+- **Put it in order** (25 s): tap 4 steps in the right order. Perfect = +10, one neighbouring pair swapped = +5.
+- **Word tiles** (30 s): build the word from letter tiles. +10, or +5 with the first-letter hint.
+- **Multiple choice** (20 s): +10 / +5 / 0 as before.
+
+Every word a student cracks fills the **class crossword** (`crossword.js`): live on the dashboard during the
+race, complete with clues on the podium, and on each phone's result screen.
+
+To edit questions, change `ERAS` in `index.html`; the comment above it describes the data for each format.
+Crossword words and clues live in `crossword.js` (the layout is generated automatically).
+
+## Music and sound effects
+
+The dashboard plays a built-in music loop on each screen: a calm lounge tune in the waiting room, a fast
+chase theme during the job hunt and a bouncy victory tune on the podium. Every answer also has its own sound
+on the big screen: a coin ding for +10, a boop for +5, a sad trombone for 0, plus sounds for streaks, a new
+leader, and HIRED / waitlisted / rejected results.
+
+Browsers only allow sound after a click, so click anywhere on the dashboard once (for example the key button)
+and the music starts. The speaker button mutes everything.
+
+To use your own tracks, add any of these MP3 files at the project root (next to `index.html`) and redeploy:
+`lobby-music.mp3`, `race-music.mp3`, `podium-music.mp3`. A missing file just falls back to the built-in loop.
+
 ## In class (dashboard flow)
 
 1. Open `/dashboard` on the PC (full screen, F11). Click 🔑 once and enter your `RESET_KEY`.

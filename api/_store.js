@@ -4,7 +4,10 @@
 export const KEYS = { state: 'gethired:state', players: 'gethired:players' };
 export const AVATARS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
 const LEGACY_AVATARS = { '🧑': 'a1', '👩': 'a2', '👨': 'a3', '🧕': 'a4', '👱‍♀️': 'a5', '🧔': 'a6' };
-export const MAX_TIME = 9 * 20000;
+// Sum of the per-question timers (QCM/pack/bin/spot 20 s, order 25 s, word tiles 30 s): 215 s.
+export const MAX_TIME = 215000;
+// Crossword word ids that a word-tile question can award.
+export const validWord = (w) => typeof w === 'string' && /^w[1-9]$/.test(w);
 
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -85,13 +88,13 @@ export function newPlayer({ id, name, avatar }) {
   return {
     id, name: cleanName(name), avatar: AVATARS.includes(avatar) ? avatar : LEGACY_AVATARS[avatar] || 'a1',
     score: 0, step: 0, timeMs: 0, streak: 0, best: 0, last: null,
-    done: false, result: null, joinedAt: Date.now(), at: null,
+    done: false, result: null, joinedAt: Date.now(), at: null, words: [],
   };
 }
 
 // Public view: no internal fields beyond what the screens need.
-export const publicPlayer = ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt }) =>
-  ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt });
+export const publicPlayer = ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt, words }) =>
+  ({ id, name, avatar, score, step, timeMs, streak, best, last, done, result, joinedAt, words: words || [] });
 
 export function counts(players) {
   const c = { HIRED: 0, WAITLISTED: 0, REJECTED: 0 };
