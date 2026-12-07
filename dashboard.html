@@ -443,7 +443,12 @@ const TRACKS = {
                  ['D5',.5],['G5',.5],['F5',.5],['E5',.5],['D5',.5],['B4',.5],['G4',1], ['C5',.5],['E5',.5],['G5',.5],['C6',1.5],[null,1]];
     let t = 0; mel.forEach(([n, d]) => { if (n) { Sound.tone(N[n], d * b * .9, 'triangle', .09, t, out); Sound.tone(N[n] * 2, d * b * .5, 'sine', .02, t, out); } t += d * b; }); } },
 };
-const Music = { name:'', audio:null, bus:null, timer:0, missing:{} };
+const Music = { name:'', audio:null, bus:null, timer:0, missing:{}, custom:{} };
+/* Your own podium song (e.g. the class's favourite "walk-out" song): save it as podium-music.mp3 next to index.html.
+   It starts the moment "AND THE JOB GOES TO…" drops and plays through the whole reveal.
+   PODIUM_SONG_START: seconds to skip at the beginning (e.g. 38 to start right on the chorus). */
+const PODIUM_SONG_START = 0;
+fetch('/podium-music.mp3', { method:'HEAD', cache:'no-store' }).then(r => { Music.custom.podium = r.ok && /audio|mpeg|octet/.test(r.headers.get('content-type') || ''); }).catch(() => {});
 function playMusic(name){
   if (Sound.muted || !Sound.ctx || Music.name === name) return;
   stopMusic(); Music.name = name;
@@ -453,9 +458,11 @@ function playMusic(name){
     loop(); };
   if (Music.missing[name]) return synth();
   const a = new Audio(`/${name}-music.mp3`); a.loop = true; a.volume = 0; Music.audio = a;
+  const song = name === 'podium' && Music.custom.podium;
+  if (song && PODIUM_SONG_START) a.currentTime = PODIUM_SONG_START;
   let fell = false; const fallback = () => { if (!fell) { fell = true; synth(); } };
   a.addEventListener('error', fallback, { once:true });
-  a.play().then(() => gsap.to(a, { volume:.55, duration:1.5 })).catch(fallback);
+  a.play().then(() => gsap.to(a, { volume:song ? .9 : .55, duration:song ? .6 : 1.5 })).catch(fallback);
 }
 function stopMusic(){
   Music.name = ''; clearTimeout(Music.timer);
@@ -795,11 +802,13 @@ async function renderPodium(){
   podiumXw = ''; $('#xwPod').innerHTML = ''; renderPodiumCrossword();
   const mysDone = Crossword.phraseLetters(classWords()).every(Boolean);
   if (RM) { gsap.set('.s1 .stamp, #xwPod', { opacity:1 }); startPodiumMusic(); podiumReady = true; if (mysDone) showMystery(false); return; }
+  const song = !!Music.custom.podium;   // your own song: it plays from the title drop, over the drum roll and the reveal
+  if (song) startPodiumMusic();
   const tl = gsap.timeline();
   // everyone hides inside their podium block and rises through a trapdoor
   gsap.set('.spot .riser', { y:(i, el) => el.offsetHeight + 110 }); gsap.set('.block', { scaleY:0 }); gsap.set('.award, #others, #newBtn, #beam', { opacity:0 });
   tl.fromTo('#pTitle', { y:-200, scale:.6 }, { y:0, scale:1, duration:.8, ease:'bounce.out' })
-    .call(() => Sound.play('drum'))
+    .call(() => { if (!song) Sound.play('drum'); })
     .to('#pTitle', { scale:1.05, duration:.15, yoyo:true, repeat:9, ease:'sine.inOut' })
     .to('.block', { scaleY:1, duration:.6, stagger:.12, ease:'back.out(1.6)' }, '<');
   for (const n of [3, 2, 1]) {
