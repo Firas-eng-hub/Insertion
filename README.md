@@ -126,7 +126,9 @@ to the second (inside your file) where its big moment hits. Only use music you h
    100… squeezes, the ball "resigns" at 300). Each seat shows its squeeze count, the most nervous student
    gets a sticker on the big screen and a "Most nervous" award on the podium.
 4. Click **🚀 Start the job hunt**: every phone starts at the same moment and the dashboard switches
-   to the live **career ladder**. Each avatar climbs from Intern 🧃 to CEO 👑 after every answer,
+   to the live **career ladder**. Nobody can play before you press it: the server only accepts answers and
+   scores for the game you started, and a phone still on an older game (or a reset board) is sent back to the
+   waiting room. Each avatar climbs from Intern 🧃 to CEO 👑 after every answer,
    with live commentary ("🔥 Amira is ON FIRE!", "🙈 Leo chose… poorly"), lead changes and HIRED toasts.
 5. Click **🏁 Reveal the podium** whenever you like: the game ends on **every phone** at once. Students still
    playing are stopped (their score so far counts), and every phone shows "The recruiter has decided! Look at the

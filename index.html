@@ -1057,7 +1057,7 @@ async function api(path, body, timeout = 5000){
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
   try {
     const r = await fetch(path, body ? { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), signal:ctl.signal } : { cache:'no-store', signal:ctl.signal });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status:r.status });
     return await r.json();
   } finally { clearTimeout(t); }
 }
@@ -1466,8 +1466,9 @@ function rewardFx(kind, el, pts){
     const x = el && el.querySelector('.x'); if (x && !RM) gsap.to(x, { scale:1, duration:.35, ease:'back.out(3)', delay:.2 });
   }
   if (pts) setTimeout(() => countScore(S.score), 350);
-  if (S.counted) api('/api/game', { action:'progress', id:playerId, name:S.name, avatar:S.avatar, score:S.score, step:S.era * 3 + S.stage + 1,
-    timeMs:Math.round(S.timeMs), streak:S.streak, best:S.bestStreak, last:pts, ...(S.wordSolved ? { word:S.wordSolved } : {}) }).catch(() => {});
+  if (S.counted) api('/api/game', { action:'progress', id:playerId, round:S.round, name:S.name, avatar:S.avatar, score:S.score, step:S.era * 3 + S.stage + 1,
+    timeMs:Math.round(S.timeMs), streak:S.streak, best:S.bestStreak, last:pts, ...(S.wordSolved ? { word:S.wordSolved } : {}) })
+    .catch(e => { if (e.status === 409) notThisGame(); });
 }
 // every non-QCM format ends here
 function resolve(pts, why, el, opts = {}){
@@ -1783,6 +1784,7 @@ async function reveal(result, submitting){
   fetchClassWords().then(() => drawResultXw());
   if (res && res.rank) $('#rankLine').textContent = `You're #${res.rank} of ${res.total} on the class board`;
   else if (res && res.offline) $('#rankLine').textContent = 'Saving your score… it will appear on the board soon.';
+  else if (res && res.stale) $('#rankLine').textContent = 'Practice round: the class game starts when the host presses Start.';
 }
 /* =====================================================================
    CLASS CROSSWORD on the result screen + BONUS WORDS (no points)
@@ -1894,11 +1896,32 @@ function watchForEnd(){
       const d = await api('/api/game?lite=1', null, 4000);
       if (gen !== endGen) return;
       if (d.state.round === round && d.state.phase === 'ended') return hostEnded();
-      if (d.state.round !== round) return;   // a new game started: nothing to watch any more
+      if (d.state.round !== round || d.state.phase !== 'playing') {   // the host opened a new game
+        if (S.inGame) return notThisGame();
+        return;   // already finished: nothing to watch any more
+      }
     } catch(e){}
     endWatch = setTimeout(loop, 4000 + Math.random() * 2000);
   };
   endWatch = setTimeout(loop, 4000 + Math.random() * 2000);
+}
+// This phone is playing a game the host isn't running (an old round, or the host reset the board):
+// stop it and send the student to the waiting room, where they start together when the host presses Start.
+let notBusy = false;
+async function notThisGame(){
+  if (!S.inGame || notBusy) return;
+  notBusy = true; endGen++;
+  S.ended = true; S.inGame = false; stopTimer(); S.locked = true;
+  gsap.killTweensOf('#warp, #warp *'); gsap.set('#warp', { display:'none' });
+  document.body.classList.remove('playing','onfire','danger');
+  $('#bonus').classList.remove('on');
+  Object.assign(S, { era:0, stage:0, score:0, eraScores:[0,0,0], timeMs:0, streak:0, bestStreak:0, words:[] });
+  const st = await join(S.name);
+  S.round = st.round || S.round; S.counted = !alreadyPlayed();
+  notBusy = false;
+  if (st.phase === 'playing') return beginGame();
+  enterWaitingRoom();
+  $('#wrSub').innerHTML = 'The host opened a new game. Wait here for <b>Start</b>!';
 }
 async function hostEnded(){
   endGen++;
@@ -1955,11 +1978,11 @@ function bigConfetti(){
    ===================================================================== */
 async function postScore(payload){
   const r = await fetch('/api/score', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(payload) });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
+  if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status:r.status });
   return r.json();
 }
 async function submit(result){
-  const payload = { id:playerId, name:S.name, avatar:S.avatar, score:S.score, timeMs:Math.round(S.timeMs), best:S.bestStreak, result, words:S.words };
+  const payload = { id:playerId, round:S.round, name:S.name, avatar:S.avatar, score:S.score, timeMs:Math.round(S.timeMs), best:S.bestStreak, result, words:S.words };
   localStorage.setItem('gh_done', S.round);
   localStorage.setItem('gh_pending', JSON.stringify({ ...payload, ts:Date.now() }));
   for (let k = 0; k < 4; k++) {
@@ -1971,14 +1994,17 @@ async function submit(result){
         const idx = b.players.findIndex(p => p.id === playerId);
         return { rank: idx + 1 || null, total: b.total };
       } catch(e){ return {}; }
-    } catch(e){ await wait(800 * (k + 1)); }
+    } catch(e){
+      if (e.status === 409) { localStorage.removeItem('gh_pending'); localStorage.removeItem('gh_done'); return { stale:true }; }   // not the host's game
+      await wait(800 * (k + 1));
+    }
   }
   return { offline:true };
 }
 async function flushPending(){
   const p = localStorage.getItem('gh_pending'); if (!p) return;
   const d = JSON.parse(p); if (!d.ts || Date.now() - d.ts > 20 * 60000) return localStorage.removeItem('gh_pending');
-  try { await postScore(d); localStorage.removeItem('gh_pending'); } catch(e){}
+  try { await postScore(d); localStorage.removeItem('gh_pending'); } catch(e){ if (e.status === 409) localStorage.removeItem('gh_pending'); }
 }
 
 $('#retry').onclick = () => {

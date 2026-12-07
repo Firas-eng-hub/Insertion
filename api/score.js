@@ -3,7 +3,7 @@
 // POST /api/score            → { id, name, avatar, score, timeMs, best } saves a player's FIRST finished attempt
 // POST /api/score?reset=KEY  → clears everything and reopens the waiting room (KEY must equal RESET_KEY)
 import {
-  KEYS, redis, setState, getPlayer, putPlayer, allPlayers, newPlayer, publicPlayer, counts,
+  KEYS, redis, getState, setState, getPlayer, putPlayer, allPlayers, newPlayer, publicPlayer, counts,
   cleanName, validId, validScore, readBody, newRound, resultFor, MAX_TIME, validWord,
 } from './_store.js';
 
@@ -35,6 +35,9 @@ export default async function handler(req, res) {
       if (!validScore(score)) return res.status(400).json({ error: 'Invalid score' });
       if (!Number.isFinite(timeMs) || timeMs < 0 || timeMs > MAX_TIME + 5000) return res.status(400).json({ error: 'Invalid time' });
 
+      // A score only counts for the game the host started ('ended' too: the host can stop a game mid-way).
+      const state = await getState();
+      if (!['playing', 'ended'].includes(state.phase) || (body.round && body.round !== state.round)) return res.status(409).json({ error: 'Not playing', state });
       const player = (await getPlayer(body.id)) || newPlayer(body);
       if (player.done) return res.status(200).json({ ok: true, saved: false, note: 'Only the first attempt counts' });
       Object.assign(player, {
