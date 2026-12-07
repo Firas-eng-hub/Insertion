@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .more-lanes{position:absolute;left:0;right:0;bottom:0;text-align:center;font-weight:900;font-size:22px}
 .side{position:absolute;right:50px;top:10px;width:420px;height:820px;display:flex;flex-direction:column;gap:22px}
 .feed{flex:1;overflow:hidden;display:flex;flex-direction:column}
-.feed h3,.stats h3{font-family:'Bowlby One';font-size:28px;padding:14px 20px;border-bottom:5px solid #111;background:#111;color:#FFD84D;border-radius:20px 20px 0 0}
+.feed h3,.stats h3,.xwc h3{font-family:'Bowlby One';font-size:28px;padding:14px 20px;border-bottom:5px solid #111;background:#111;color:#FFD84D;border-radius:20px 20px 0 0}
 #feed{padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
 .line{font-weight:800;font-size:21px;line-height:1.25;padding:10px 14px;border:3px solid #111;border-radius:14px;background:#FFF6D6;box-shadow:3px 3px 0 #111}
 .line.good{background:#d9f7e3}.line.bad{background:#ffe0db}.line.fire{background:#ffd7a8}.line.lead{background:#FFE58A}
@@ -128,6 +128,33 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .stats .row span{display:inline-block}
 .stats .fin{text-align:center;font-weight:900;font-size:22px;padding:0 0 14px}
 .side .big-btn{font-size:28px;padding:14px 20px;justify-content:center}
+.side{gap:14px}
+.xwc h3{display:flex;align-items:center;gap:10px}
+.xwc h3{font-size:24px;padding:10px 18px}
+.xwc .xn{margin-left:auto;font-size:22px;color:#fff}
+.feed h3{font-size:24px;padding:10px 18px}
+.xw-box{display:flex;justify-content:center;padding:10px 0 12px}
+.feed{min-height:0}
+.stats .row{align-items:center;font-size:30px;padding:12px 10px}
+.stats .fin{font-family:Inter,sans-serif;font-weight:900;font-size:22px;padding:0;display:flex;gap:6px;align-items:center}
+.line.word{background:#eadcff}
+.xc.pop rect{animation:xpop 1.2s ease-out}
+@keyframes xpop{0%{fill:#FFD84D}100%{}}
+.xw-tease{position:absolute;left:770px;top:782px;width:1080px;height:74px;display:flex;align-items:center;gap:18px;padding:0 22px;border-radius:18px;box-shadow:6px 6px 0 #111}
+.xw-tease b{display:block;font-family:'Bowlby One';font-size:22px}
+.xw-tease span{font-weight:800;font-size:18px}
+.xw-mini{display:grid;place-items:center}
+.xw-mini svg{height:48px;width:auto}
+.xw-tease{overflow:hidden}
+.xwp{position:absolute;left:60px;bottom:20px;width:460px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;opacity:0}
+.xwp h3{font-family:'Bowlby One';font-size:22px;display:flex;align-items:center;gap:8px}
+.xwp h3 .xn{margin-left:auto}
+.xwp .bd{display:flex;gap:14px;align-items:flex-start}
+.xwp ol{list-style:none;flex:1;display:flex;flex-direction:column;gap:3px;font-weight:800;font-size:14px}
+.xwp li{display:flex;gap:6px}.xwp li i{font-style:normal;color:#888;min-width:18px}
+.xwp li.on b{color:#12a150}.xwp li:not(.on) b{color:#bbb;letter-spacing:2px}
+.xwp .done-stamp{position:absolute;right:-24px;bottom:26px;font-size:22px;rotate:-10deg;background:#fff}
+.awards{gap:12px}.award{padding:10px 16px}
 .mini-qr{position:absolute;right:500px;bottom:-62px;display:none}
 
 /* podium */
@@ -173,7 +200,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .tbtn .ic{color:#FFD84D;--fl:transparent!important}
 .qr-head .ic,.room-head .ic,.big-btn .ic{color:#111}
 .big-btn .ic{font-size:1.05em}
-.feed h3 .ic,.stats h3 .ic{color:#FFD84D}
+.feed h3 .ic,.stats h3 .ic,.xwc h3 .ic{color:#FFD84D}
 .line .ic{font-size:1.2em;margin-right:4px}
 .rk .ic{font-size:44px}
 .ic-medal.m1{--fl:#FFC83D!important}.ic-medal.m2{--fl:#D6DAE0!important}.ic-medal.m3{--fl:#F0A15E!important}
@@ -236,6 +263,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="seats" id="seats"></div>
       <div class="empty" id="empty"><span class="cr"><i data-icon="bug"></i></span>Nobody here yet… *crickets*</div>
     </div>
+    <div class="card xw-tease"><div class="xw-mini" id="xwTease"></div><div><b>MYSTERY CLASS CROSSWORD</b><span>9 hidden words. Crack them on your phones to fill it in live on this screen!</span></div></div>
     <div class="lobby-cta">
       <button class="big-btn" id="startBtn"><i data-icon="rocket"></i> START THE JOB HUNT</button>
       <p id="ctaNote">Every phone starts the moment you press it.</p>
@@ -250,10 +278,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="more-lanes" id="moreLanes"></div>
     </div>
     <aside class="side">
+      <div class="card xwc"><h3><i data-icon="sparkle"></i> CLASS CROSSWORD <span class="xn" id="xwN">0/9</span></h3><div class="xw-box" id="xwRace"></div></div>
       <div class="card feed"><h3><i data-icon="mic"></i> LIVE COMMENTARY</h3><div id="feed"></div></div>
-      <div class="card stats"><h3><i data-icon="chart"></i> SO FAR</h3>
-        <div class="row"><span><i class="dot g"></i><b id="cH">0</b></span><span><i class="dot y"></i><b id="cW">0</b></span><span><i class="dot r"></i><b id="cR">0</b></span></div>
-        <div class="fin"><i data-icon="flag"></i> <span id="fin">0 / 0</span> finished</div></div>
+      <div class="card stats">
+        <div class="row"><span><i class="dot g"></i><b id="cH">0</b></span><span><i class="dot y"></i><b id="cW">0</b></span><span><i class="dot r"></i><b id="cR">0</b></span>
+          <span class="fin"><i data-icon="flag"></i> <span id="fin">0 / 0</span></span></div></div>
       <button class="big-btn green" id="endBtn"><i data-icon="flag"></i> REVEAL THE PODIUM</button>
     </aside>
   </section>
@@ -265,6 +294,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="beam" id="beam"></div>
     <div class="podium" id="podium"></div>
     <div class="card others" id="others"></div>
+    <div class="card xwp" id="xwPod"></div>
     <button class="big-btn blue small p-btn" id="newBtn"><i data-icon="refresh"></i> NEW GAME</button>
   </section>
 
@@ -273,6 +303,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 </div>
 
 <script src="/icons.js"></script>
+<script src="/crossword.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -312,6 +343,7 @@ const Sound = { ctx:null, muted: localStorage.getItem('gh_dash_muted') === '1', 
     case 'drum': for (let i=0;i<28;i++) this.noise(.06,.08+i*.006,260,i*.08); break;
     case 'fanfare': [[523,0],[659,.14],[784,.28],[1047,.46],[784,.64],[1047,.78]].forEach(([f,t],i)=>{ this.tone(f,i===5?.9:.18,'triangle',.16,t); this.tone(f/2,i===5?.9:.18,'sine',.08,t); }); break;
     case 'go': [392,523,659,784].forEach((f,i)=>this.tone(f,.25,'square',.07,i*.1)); this.noise(.6,.25,900,.4); this.tone(60,.6,'sine',.4,.4); break;
+    case 'word': [1047,1319,1568,2093,2637].forEach((f,i)=>this.tone(f,.18,'triangle',.07,i*.06)); this.noise(.3,.08,9000,.1,null,'highpass'); break;
     case 'whoosh': this.noise(.35,.25,1800); [300,450,700].forEach((f,i)=>this.tone(f,.12,'triangle',.08,.08+i*.06)); break;
   }} catch(e){} },
   // many phones answer at once: spread effects out and skip repeats so it never turns into noise
@@ -501,8 +533,9 @@ const SAY = {
   WAITLISTED:['⏳ {n} is WAITLISTED. Trust the process!','⏳ {n} is on the shortlist. Fingers crossed'],
   REJECTED:[' {n} got REJECTED… plot twist incoming?',' {n}: "It\'s not you, it\'s us." Next time!']
 };
-const SAY_IC = { good:'trendup', ok:'meh', bad:'trenddown', fire:'flame', lead:'crown', HIRED:'party', WAITLISTED:'hourglass', REJECTED:'mail' };
-function comment(kind, name, cls){ feedQ.push({ text: pick(SAY[kind]).replace('{n}', name), cls: cls || kind, kind }); if (!feeding) drainFeed(); }
+SAY.word = ['{n} cracked {w}!','{w}! {n} fills in the crossword','{n} spelled {w} like a pro','New word on the board: {w}, thanks to {n}'];
+const SAY_IC = { word:'sparkle', good:'trendup', ok:'meh', bad:'trenddown', fire:'flame', lead:'crown', HIRED:'party', WAITLISTED:'hourglass', REJECTED:'mail' };
+function comment(kind, name, cls, w){ feedQ.push({ text: pick(SAY[kind]).replace('{n}', name).replace('{w}', w || ''), cls: cls || kind, kind }); if (!feeding) drainFeed(); }
 async function drainFeed(){
   feeding = true;
   while (feedQ.length) {
@@ -567,6 +600,13 @@ function renderRace(){
         if (p.result === 'HIRED') { toast(`${Icons.svg('party')} ${esc(p.name)} just got HIRED!`); confettiBurst(.15); } }
     }
   });
+  // class crossword: a word appears the first time any phone cracks it
+  const solved = classWords();
+  ps.forEach(p => { const was = prev.get(p.id); if (!was || firstLoad) return;
+    (p.words || []).filter(w => !was.words.includes(w)).forEach(w => { comment('word', p.name, 'word', Crossword.byId[w].word); Sound.queue('word', 500); }); });
+  drawCrossword($('#xwRace'), solved, 17);
+  setXwCount($('#xwN'), solved.size);
+
   const top1 = ps[0];
   if (top1 && top1.score > 0 && leader !== top1.id) { if (leader && !firstLoad) { comment('lead', top1.name, 'lead'); Sound.queue('lead', 600); toast(`${Icons.svg('crown')} ${esc(top1.name)} takes the lead!`, 'lead'); } leader = top1.id; }
 
@@ -576,6 +616,29 @@ function renderRace(){
   });
   $('#fin').textContent = `${ps.filter(p => p.done).length} / ${ps.length}`;
 }
+
+/* ---------- class crossword ---------- */
+const classWords = () => new Set(data.players.flatMap(p => p.words || []));
+function drawCrossword(el, solved, cell){
+  const before = el._solved || new Set(), fresh = [...solved].filter(w => !before.has(w));
+  if (el._h && !fresh.length && before.size === solved.size) return;
+  el._solved = new Set(solved); el._h = 1;
+  el.innerHTML = Crossword.svg({ solved, cell, theme:{ empty:'#fff', solvedBg:'#d9f7e3', mine:'#FFE58A', ink:'#1b2a8a' } });
+  if (!fresh.length || firstLoad || RM) return;
+  fresh.forEach(w => el.querySelectorAll(`.xc[data-ids~="${w}"]`).forEach((g, i) => {
+    g.classList.add('pop');
+    const t = g.querySelector('.xl'); if (t) gsap.from(t, { scale:0, transformOrigin:'50% 50%', opacity:0, duration:.45, delay:i * .07, ease:'back.out(3)' });
+  }));
+}
+function setXwCount(el, n){ const t = `${n}/${Crossword.words.length}`; if (el.textContent !== t) { el.textContent = t; if (!RM && !firstLoad) gsap.fromTo(el, { scale:1.6 }, { scale:1, duration:.6, ease:'elastic.out(1,.4)' }); } }
+function renderPodiumCrossword(){
+  const solved = classWords(), all = Crossword.words.length;
+  $('#xwPod').innerHTML = `<h3>${Icons.svg('sparkle')} CLASS CROSSWORD <span class="xn">${solved.size}/${all}</span></h3>
+    <div class="bd"><div>${Crossword.svg({ solved, cell:13, theme:{ empty:'#fff', solvedBg:'#d9f7e3', ink:'#1b2a8a' } })}</div>
+    <ol>${Crossword.clueList().map(c => `<li class="${solved.has(c.id) ? 'on' : ''}"><i>${c.num}${c.dir === 'across' ? 'A' : 'D'}</i><b>${solved.has(c.id) ? c.word : '_'.repeat(c.len)}</b></li>`).join('')}</ol></div>
+    ${solved.size === all ? '<div class="stamp done-stamp">COMPLETE!</div>' : ''}`;
+}
+$('#xwTease').innerHTML = Crossword.svg({ cell:4, theme:{ empty:'#FFE58A' } }).replace(/<text[^>]*>\d+<\/text>/g, '');
 
 /* ---------- podium ---------- */
 let podiumShown = false;
@@ -603,7 +666,8 @@ async function renderPodium(){
     (ps.length > 10 ? `<div class="orow"><span></span><span></span><span>+ ${ps.length - 10} more</span></div>` : '') +
     `<div class="tally"><span><i class="dot g"></i>${c.HIRED || 0}</span><span><i class="dot y"></i>${c.WAITLISTED || 0}</span><span><i class="dot r"></i>${c.REJECTED || 0}</span></div>`;
 
-  if (RM) { gsap.set('.s1 .stamp', { opacity:1 }); startPodiumMusic(); return; }
+  renderPodiumCrossword();
+  if (RM) { gsap.set('.s1 .stamp, #xwPod', { opacity:1 }); startPodiumMusic(); return; }
   const tl = gsap.timeline();
   // everyone hides inside their podium block and rises through a trapdoor
   gsap.set('.spot .riser', { y:(i, el) => el.offsetHeight + 110 }); gsap.set('.block', { scaleY:0 }); gsap.set('.award, #others, #newBtn, #beam', { opacity:0 });
@@ -627,6 +691,8 @@ async function renderPodium(){
     .call(() => startPodiumMusic(), null, '+=1.1')
     .fromTo('.award', { x:-300, opacity:0 }, { x:0, opacity:1, duration:.6, stagger:.15, ease:'back.out(1.6)' }, '-=.8')
     .fromTo('#others', { x:300, opacity:0 }, { x:0, opacity:1, duration:.6, ease:'back.out(1.6)' }, '<')
+    .fromTo('#xwPod', { y:200, opacity:0 }, { y:0, opacity:1, duration:.6, ease:'back.out(1.4)' }, '-=.2')
+    .from('#xwPod .xc.on .xl', { scale:0, transformOrigin:'50% 50%', duration:.3, stagger:.02, ease:'back.out(3)' }, '-=.1')
     .to('#newBtn', { opacity:1, duration:.4 });
   gsap.to('#beam', { rotation:3, duration:2.4, yoyo:true, repeat:-1, ease:'sine.inOut', delay:6 });
   gsap.to('.s1 .crown', { y:-10, rotation:8, duration:.8, yoyo:true, repeat:-1, ease:'sine.inOut', delay:6 });
@@ -673,7 +739,7 @@ async function poll(once){
       if (view === 'lobby') renderLobby();
       if (view === 'race') renderRace();
       if (view === 'podium') renderPodium();
-      data.players.forEach(p => prev.set(p.id, { score:p.score, step:p.step, done:p.done }));
+      data.players.forEach(p => prev.set(p.id, { score:p.score, step:p.step, done:p.done, words:p.words || [] }));
       firstLoad = false;
     }
   } catch(e){}

@@ -65,10 +65,27 @@ phone, use your computer's LAN IP instead of localhost.
 
 ## Questions
 
-Each era has a Before, During and After slot, and every slot has 3 possible questions (27 in total). Each
-student gets one random question per slot, so 9 questions per game, and students sitting next to each other
-usually get different ones. The answers are shuffled too. Edit or add questions in `index.html`: the
-`ERAS` list holds the first question of each slot and `BANK` holds the extra ones.
+Each era has a Before, During and After slot. Every slot uses one question format and has 3 possible questions;
+each student gets one random question per slot (9 per game), so neighbours usually see different ones.
+
+| Era | Before | During | After |
+|---|---|---|---|
+| 1985 | Pack your bag | Word tiles | Multiple choice |
+| Today | Keep or bin | Spot the mistake | Word tiles |
+| 2040 | Put it in order | Word tiles | Multiple choice |
+
+- **Pack your bag** (20 s): tap the 3 useful items out of 6. 3 right = +10, 2 right = +5.
+- **Keep or bin** (20 s): swipe 4 cards right (keep) or left (bin), or use the buttons. 4 right = +10, 3 right = +5.
+- **Spot the mistake** (20 s): tap the biggest mistake in an email, CV or video-call screen. Each line scores 10, 5 or 0.
+- **Put it in order** (25 s): tap 4 steps in the right order. Perfect = +10, one neighbouring pair swapped = +5.
+- **Word tiles** (30 s): build the word from letter tiles. +10, or +5 with the first-letter hint.
+- **Multiple choice** (20 s): +10 / +5 / 0 as before.
+
+Every word a student cracks fills the **class crossword** (`crossword.js`): live on the dashboard during the
+race, complete with clues on the podium, and on each phone's result screen.
+
+To edit questions, change `ERAS` in `index.html`; the comment above it describes the data for each format.
+Crossword words and clues live in `crossword.js` (the layout is generated automatically).
 
 ## Music and sound effects
 

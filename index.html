@@ -193,6 +193,97 @@ body.era-future .fb-head #fbIcon .ic{color:#E2E8F0}
 .bar-row .nm .ic{font-size:18px;color:#111}
 #retry .ic{font-size:22px}
 
+/* ---------- question formats ---------- */
+#s-play{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.howto{margin-top:4px;font-size:14px;font-weight:800;color:var(--accent);display:flex;gap:6px;align-items:center;min-height:1em}
+.howto:empty{display:none}
+.howto .ic{font-size:18px}
+#answers.locked{pointer-events:none}
+#answers:not(.fmt-qcm){display:block}
+/* pack your bag */
+.pack{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pk{position:relative;display:flex;align-items:center;gap:8px;min-height:60px;padding:8px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card);
+  color:var(--card-ink);font-family:var(--fb);font-weight:700;font-size:15px;line-height:1.2;text-align:left;transition:box-shadow .15s,background .15s}
+.pk-ic{flex:none;font-size:28px;display:grid}
+.pk-m{position:absolute;top:-8px;right:-8px;font-size:22px;display:grid}
+.pk.in{box-shadow:0 0 0 3px var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card))}
+.pk.good{background:#dcfce7;color:#14532d;border-color:#16a34a;box-shadow:0 0 0 3px #16a34a}
+.pk.wrong{background:#fee2e2;color:#7f1d1d;border-color:#dc2626;box-shadow:0 0 0 3px #dc2626}
+.pk.miss{border:3px dashed #16a34a}
+.pk.dim{opacity:.45}
+.bag{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:17px;color:var(--ink)}
+.bag-ic{font-size:40px;display:grid}
+body.era-past .pk{border-radius:3px}
+/* keep or bin */
+.bin{display:flex;flex-direction:column;align-items:center;gap:14px}
+.stack{position:relative;width:100%;height:170px}
+.bc{position:absolute;inset:0;display:grid;place-items:center;padding:22px 20px;text-align:center;font-family:var(--fb);font-size:20px;font-weight:800;line-height:1.3;
+  border:3px solid var(--line);border-radius:22px;background:var(--card);color:var(--card-ink);touch-action:none;user-select:none;cursor:grab;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+body.era-present .bc{background:#fff}
+body.era-future .bc{background:#141432}
+.bc .tg{position:absolute;top:10px;padding:3px 10px;border:3px solid;border-radius:8px;font-family:var(--ft);font-weight:900;font-size:15px;opacity:0;transition:opacity .1s}
+.bc .keep{left:12px;color:#16a34a;rotate:-10deg}.bc .toss{right:12px;color:#dc2626;rotate:10deg}
+.bc.pk-k .keep,.bc.k .keep{opacity:1}.bc.pk-b .toss,.bc.b .toss{opacity:1}
+.bc.good{box-shadow:0 0 0 4px #16a34a}.bc.wrong{box-shadow:0 0 0 4px #dc2626}
+.bin-btns{display:flex;align-items:center;gap:12px;width:100%}
+.bb{flex:1;height:58px;border-radius:16px;font-family:var(--ft);font-weight:900;font-size:18px;color:#fff;display:flex;gap:8px;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.bb .ic{font-size:22px}.bb.no{background:#dc2626}.bb.yes{background:#16a34a}.bb:active{transform:translateY(3px);box-shadow:none}
+.bin-n{font-weight:900;color:var(--ink);min-width:40px;text-align:center}
+.sum{display:flex;flex-direction:column;gap:6px;width:100%}
+.sum>div{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;font-size:14px;font-weight:700;line-height:1.25}
+.sum .r{background:#dcfce7;color:#14532d}.sum .w{background:#fee2e2;color:#7f1d1d}
+.sum span{flex:1}.sum .ic{flex:none;font-size:18px}.sum b{font-size:12px;letter-spacing:.05em}
+/* spot the mistake */
+.doc{border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--card-ink);overflow:hidden;font-family:var(--fb)}
+body.era-present .doc{background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.1)}
+.doc-h{padding:10px 14px;font-weight:900;font-size:15px;background:var(--accent);color:#fff;display:flex;gap:8px;align-items:center}
+.doc-h .ic{font-size:20px}
+.seg{display:block;width:100%;text-align:left;padding:13px 14px;font-size:16px;line-height:1.3;border-top:1.5px dashed var(--line);color:inherit;background:transparent;font-family:inherit}
+.seg:first-of-type{border-top:0}
+.seg .k{font-weight:800;opacity:.6}
+.seg:not(:disabled):active{background:rgba(37,99,235,.08)}
+.seg.best{background:#dcfce7;color:#14532d}.seg.ok{background:#fef9c3;color:#713f12}.seg.bad{background:#fee2e2;color:#7f1d1d}
+.seg.answer{outline:3px dashed #16a34a;outline-offset:-5px}
+/* put it in order */
+.order{display:flex;flex-direction:column;gap:10px}
+.os{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);
+  color:var(--card-ink);font-family:var(--fb);font-weight:700;font-size:16px;line-height:1.25;text-align:left}
+body.era-future .os{background:rgba(34,211,238,.06)}
+.os .on{flex:none;width:36px;height:36px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-family:var(--ft);font-weight:900;font-size:18px}
+.os.set .on{background:var(--accent);color:#06061a;border:0;box-shadow:0 0 12px var(--accent)}
+.os .ot{flex:1}
+.os .fix{font-size:12px;font-weight:900;color:#dc2626;white-space:nowrap}
+.os.good{border-color:#16a34a;box-shadow:0 0 0 3px #16a34a}.os.good .on{background:#16a34a;color:#fff}
+.os.wrong{border-color:#dc2626;box-shadow:0 0 0 3px #dc2626}.os.wrong .on{background:#dc2626;color:#fff}
+.os.miss .on{background:transparent;color:var(--accent);border:2px solid var(--accent);box-shadow:none}
+/* word tiles */
+.tiles{display:flex;flex-direction:column;gap:14px;align-items:center}
+.clue{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:16px;line-height:1.3;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%}
+.clue .ic{flex:none;font-size:22px}.clue small{opacity:.7;font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,34px));gap:4px;justify-content:center;width:100%}
+.slot{aspect-ratio:1/1.15;border:2.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--card-ink);font-family:'Bowlby One',var(--ft);font-size:19px;display:grid;place-items:center;padding:0}
+body.era-present .slot{background:#fff}
+.slot.full{border-color:var(--accent)}
+.slot.lock{background:var(--accent);color:#fff}
+.slot.shown{opacity:.55}
+.slots.right .slot{background:#16a34a;color:#fff;border-color:#14532d}
+.slots.nope .slot{border-color:#dc2626;color:#dc2626}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:360px}
+.pool.gone{display:none}
+.tl{width:46px;height:50px;border-radius:10px;border:2.5px solid #111;background:#FFE58A;color:#111;font-family:'Bowlby One',var(--ft);font-size:24px;box-shadow:0 4px 0 #111;padding:0}
+.tl:active{transform:translateY(3px);box-shadow:0 1px 0 #111}
+.tl.used{visibility:hidden}
+body.era-future .tl{background:#1b1b3a;color:#22D3EE;border-color:#22D3EE;box-shadow:0 4px 0 #0e7490,0 0 12px rgba(34,211,238,.4)}
+body.era-past .tl{background:#fbf5e6;border-radius:3px}
+.tl-hint{font-size:14px;font-weight:700;color:var(--muted);text-decoration:underline;display:flex;gap:6px;align-items:center}
+.tl-hint:disabled{text-decoration:none;opacity:.8}
+/* result: class crossword */
+#s-result>*{flex-shrink:0}
+.xw-card{margin-top:16px}
+.xw-head{font-family:'Bowlby One',var(--ft);font-size:18px;letter-spacing:.03em;display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.xw-grid{display:flex;justify-content:center}
+.xw-grid svg{max-width:100%;height:auto}
+.xw-note{margin-top:10px;font-size:14px;line-height:1.4;text-align:center;opacity:.9}
 /* retry button on the result screen */
 .cta{height:64px;border-radius:20px;font-weight:800;font-size:20px;color:#1e1b4b;background:linear-gradient(90deg,#facc15,#fb923c,#f472b6,#fb923c,#facc15);background-size:200% 100%;
   box-shadow:0 10px 30px rgba(244,114,182,.45);animation:pulse 1.8s ease-in-out infinite,shine 5s ease-in-out infinite}
@@ -487,6 +578,7 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
     <div class="q-area">
       <span class="stage-tag" id="stageTag">Before the interview</span>
       <p id="qText"></p>
+      <p class="howto" id="howTo"></p>
     </div>
     <div id="answers"></div>
     <div id="fb">
@@ -530,6 +622,7 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
       <div class="badge" id="badge"><span class="bi" id="badgeIcon"></span><div><small>Badge earned</small><span id="badgeName"></span></div></div>
       <div class="card-foot"><span>GET HIRED · 1985 → 2040</span><span id="cardDate"></span></div>
     </div>
+    <div class="card xw-card" id="xwCard"><div class="xw-head"><i data-icon="sparkle"></i> CLASS CROSSWORD</div><div class="xw-grid" id="xwGrid"></div><p class="xw-note" id="xwNote"></p></div>
     <div id="rankLine"></div>
     <button class="cta" id="retry"><i data-icon="refresh"></i> Play again</button>
     <p class="res-note" id="resNote"></p>
@@ -543,147 +636,142 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
 <div id="goStamp">GO!</div>
 
 <script src="/icons.js"></script>
+<script src="/crossword.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/TextPlugin.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <script>
 /* =====================================================================
-   CONTENT: 3 eras × 3 stages. p = points (10 best, 5 ok, 0 bad)
+   CONTENT: 3 eras × 3 slots. Each slot has one format and 3 variants;
+   every student gets one random variant per slot (see pickQuestions).
+   Formats and their data:
+     qcm   options:[{ t, p, why }×3]                       p = 10 best, 5 ok, 0 bad
+     pack  items:[{ t, ic, ok, why }×6] (3 ok), why        pick the 3 things you need
+     bin   cards:[{ t, keep, why }×4], why                 swipe right = keep, left = bin
+     spot  doc, title, lines:[{ k, t, p, why }]            tap the biggest mistake (one 10, one 5)
+     order steps:[4 strings in the right order], why      tap them in order
+     tiles word:'w1'…'w9' (see crossword.js), text, why    build the word, fills the class crossword
    ===================================================================== */
 const ERAS = [
   { key:'past', name:'The Past', year:1985, icon:'clock', outfit:'tie', intro:'1985: no internet. Good luck!',
     scenarios:[
-      { stage:'Before', text:'You see a bank clerk job in the newspaper.', options:[
-        { t:'Prepare a printed CV and visit the bank in person', p:10, why:'In 1985, showing up in person with a printed CV made you memorable.' },
-        { t:'Call the number and ask about the job', p:5, why:'A call shows interest, but they still need to see your CV.' },
-        { t:'Wait for the company to contact you', p:0, why:'Nobody knows you exist. Companies don\'t come looking for you.' } ]},
-      { stage:'During', text:'You have a face-to-face interview in a formal office.', options:[
-        { t:'Formal clothes, printed CV and certificates', p:10, why:'Dressed for the role and ready with proof: the perfect 1985 candidate.' },
-        { t:'Formal clothes, but you forgot your certificates', p:5, why:'You look right, but you have no proof of your qualifications.' },
-        { t:'Jeans, because "my skills speak for me"', p:0, why:'In 1985 first impressions were everything. Formality mattered.' } ]},
-      { stage:'After', text:'The interview is over.', options:[
-        { t:'Send a thank-you letter', p:10, why:'A thank-you letter keeps your name on the recruiter\'s desk.' },
-        { t:'Wait for a letter or phone call', p:5, why:'Patient, but a letter would have helped you stand out.' },
-        { t:'Call the company every day', p:0, why:'Persistence became pressure. Nobody likes being chased daily.' } ]}
+      { stage:'Before', type:'pack', variants:[
+        { text:'Your interview at the bank is tomorrow. Pack your briefcase!', why:'CV, proof and something to write with: the 1985 interview kit.', items:[
+          { t:'Printed CV', ic:'clipboard', ok:true, why:'They need a copy on paper.' },
+          { t:'Diploma certificates', ic:'medal', ok:true, why:'Proof of your qualifications.' },
+          { t:'Pen and notepad', ic:'paperclip', ok:true, why:'To write down names and details.' },
+          { t:'Walkman', ic:'music', ok:false, why:'A Walkman won\'t answer the questions for you.' },
+          { t:'Video game cartridge', ic:'gamepad', ok:false, why:'Not the kind of skills a bank is looking for.' },
+          { t:'Sunglasses', ic:'glasses', ok:false, why:'Hiding your eyes looks rude in an interview.' } ]},
+        { text:'Today you drop off your CV at factories around town. Pack your bag!', why:'Lots of CVs, a map and coins: ready to job-hunt on foot.', items:[
+          { t:'A pile of printed CVs', ic:'clipboard', ok:true, why:'One for every factory you visit.' },
+          { t:'Street map of the town', ic:'planet', ok:true, why:'No GPS in 1985: a paper map is your best friend.' },
+          { t:'Coins for the phone box', ic:'call', ok:true, why:'To call companies from the street.' },
+          { t:'Roller skates', ic:'walk', ok:false, why:'Fun, but you\'ll arrive sweaty and out of breath.' },
+          { t:'Party invitation', ic:'party', ok:false, why:'The party can wait until you\'re hired.' },
+          { t:'Holiday camera', ic:'camera', ok:false, why:'You are not here to take photos today.' } ]},
+        { text:'A newspaper invites you to interview for a reporter job. Pack your bag!', why:'Your articles, a reference and a spare tie: proof plus polish.', items:[
+          { t:'Copies of articles you wrote', ic:'printer', ok:true, why:'A portfolio before portfolios existed.' },
+          { t:'Reference letter from a teacher', ic:'mail', ok:true, why:'Someone else vouching for you is powerful.' },
+          { t:'Spare tie', ic:'tie', ok:true, why:'Coffee accidents happen. Be ready.' },
+          { t:'Bubble gum', ic:'drop', ok:false, why:'Chewing during an interview looks careless.' },
+          { t:'Football', ic:'trophy', ok:false, why:'Leave it for after the interview.' },
+          { t:'Game console', ic:'gamepad', ok:false, why:'No time to play: you have a job to win.' } ]} ]},
+      { stage:'During', type:'tiles', variants:[
+        { word:'w1', text:'The manager walks in to greet you. What do you offer first?', why:'A firm handshake and eye contact: the perfect 1985 first impression.' },
+        { word:'w2', text:'The interview is at 9:00 sharp. 1985 managers love candidates who are…', why:'Being on time shows respect, and nobody could text "running late".' },
+        { word:'w3', text:'The manager asks for proof of your diploma. You hand over your…', why:'Paper proof was everything before online profiles existed.' } ]},
+      { stage:'After', type:'qcm', variants:[
+        { text:'The interview is over.', options:[
+          { t:'Send a thank-you letter', p:10, why:'A thank-you letter keeps your name on the recruiter\'s desk.' },
+          { t:'Wait for a letter or phone call', p:5, why:'Patient, but a letter would have helped you stand out.' },
+          { t:'Call the company every day', p:0, why:'Persistence became pressure. Nobody likes being chased daily.' } ]},
+        { text:'Two weeks pass with no news.', options:[
+          { t:'Send one polite follow-up letter', p:10, why:'One polite reminder shows interest without pressure.' },
+          { t:'Keep checking your mailbox', p:5, why:'Patience is fine, but a short follow-up could have helped.' },
+          { t:'Show up at the office unannounced and demand an answer', p:0, why:'Demanding answers looks aggressive. They\'ll remember you, for the wrong reason.' } ]},
+        { text:'They offer you the job by phone, but the salary is low.', options:[
+          { t:'Thank them and politely ask if the salary can be discussed', p:10, why:'Grateful and confident: asking politely is professional.' },
+          { t:'Accept immediately', p:5, why:'You got the job, but you never found out if you could earn more.' },
+          { t:'Hang up on them', p:0, why:'Offer gone. And they will tell other managers about it.' } ]} ]}
     ]},
   { key:'present', name:'The Present', year:new Date().getFullYear(), icon:'laptop', outfit:'headset', intro:'Today: video calls, LinkedIn and a thousand tabs open.',
     scenarios:[
-      { stage:'Before', text:'Your video interview starts in 10 minutes.', options:[
-        { t:'Test your camera, mic and internet', p:10, why:'No frozen screen, no "can you hear me?": a smooth start.' },
-        { t:'Quickly read the company website', p:5, why:'Research helps, but a broken mic would ruin everything.' },
-        { t:'Check Instagram', p:0, why:'Ten minutes gone, and your setup is still untested.' } ]},
-      { stage:'During', text:'The recruiter asks, "Show us what you can do."', options:[
-        { t:'Share your screen and show a real project or portfolio', p:10, why:'Showing real work beats any description.' },
-        { t:'Read answers from notes off camera', p:5, why:'Recruiters notice eyes reading off-screen. Practise instead.' },
-        { t:'"It\'s all in my CV."', p:0, why:'They have read your CV. They wanted to see you in action.' } ]},
-      { stage:'After', text:'You receive a rejection email.', options:[
-        { t:'Update your LinkedIn and keep applying', p:10, why:'A rejection is feedback. Improve and keep going.' },
-        { t:'Refresh your inbox every 5 minutes', p:5, why:'Hoping is fine, but new applications work better.' },
-        { t:'Delete your profile and give up', p:0, why:'One "no" is not the end. Giving up guarantees zero offers.' } ]}
+      { stage:'Before', type:'bin', variants:[
+        { text:'Check your CV before you send it. Keep or bin each line?', why:'Keep what proves your skills, bin what makes you look unprofessional.', cards:[
+          { t:'Email: party.king99@mail.com', keep:false, why:'Use a simple address with your real name.' },
+          { t:'Projects: built a website for a local club', keep:true, why:'Real projects prove real skills.' },
+          { t:'Hobbies: sleeping and watching series', keep:false, why:'Everyone sleeps. Pick hobbies that say something about you.' },
+          { t:'Languages: English (fluent), French (B2)', keep:true, why:'Languages are a big plus on any CV.' } ]},
+        { text:'Your LinkedIn profile needs a makeover. Keep or bin?', why:'Your profile is your shop window: keep it professional.', cards:[
+          { t:'Professional photo on a plain background', keep:true, why:'Profiles with a clear photo get far more views.' },
+          { t:'Headline: "Unemployed and bored"', keep:false, why:'Say what you can do, not what you lack.' },
+          { t:'Skills endorsed by your teachers', keep:true, why:'Endorsements make your skills believable.' },
+          { t:'Posts complaining about your last boss', keep:false, why:'Recruiters read them, and wonder what you\'ll say about them.' } ]},
+        { text:'Your cover letter draft. Keep or bin each sentence?', why:'A good cover letter is polite, specific and about them.', cards:[
+          { t:'"Dear Ms Martin, I am applying for the junior designer role."', keep:true, why:'A clear, polite opening with the job title.' },
+          { t:'"I loved your latest campaign and its bold colours."', keep:true, why:'Specific details show you did your research.' },
+          { t:'"I need money, so any job is fine."', keep:false, why:'Show why you want THIS job, not any job.' },
+          { t:'"My mum says I\'m amazing."', keep:false, why:'Let your skills and projects speak instead.' } ]} ]},
+      { stage:'During', type:'spot', variants:[
+        { text:'Your video call starts in 1 minute. Tap the biggest mistake on your screen!', doc:'call', title:'Video call · ready to join', lines:[
+          { k:'Name on screen:', t:'xX_SniperKing_Xx', p:10, why:'It\'s the first thing they read. Use your real name.' },
+          { k:'Light:', t:'bright window right behind you', p:5, why:'Backlight turns you into a silhouette. Not ideal, but not the worst.' },
+          { k:'Mic:', t:'tested 5 minutes ago', p:0, why:'That\'s a good habit, not a mistake.' },
+          { k:'Outfit:', t:'plain, clean shirt', p:0, why:'Perfect. Nothing wrong here.' } ]},
+        { text:'You\'re about to email your CV. Tap the biggest mistake!', doc:'mail', title:'New message', lines:[
+          { k:'To:', t:'jobs@greenworks.com', p:0, why:'Correct address. Nothing wrong here.' },
+          { k:'Subject:', t:'(no subject)', p:5, why:'Recruiters get hundreds of emails. Add a clear subject.' },
+          { k:'Message:', t:'"hey dude, here\'s my CV lol"', p:10, why:'Way too casual. Start with "Dear…" and write full sentences.' },
+          { k:'Attachment:', t:'Sara_Benali_CV.pdf', p:0, why:'A clear file name with your name: perfect.' } ]},
+        { text:'Last check of your CV. Tap the biggest mistake!', doc:'cv', title:'CV · Junior sales assistant', lines:[
+          { k:'Profile:', t:'"Hard worker and dedicatted team player"', p:10, why:'Spelling mistake ("dedicatted"). One typo can send a CV to the bin.' },
+          { k:'Photo:', t:'selfie at the beach', p:5, why:'Photos aren\'t always needed, but if you add one, keep it professional.' },
+          { k:'Experience:', t:'Cashier, SuperMart (2023–2024)', p:0, why:'Clear and dated. Nothing wrong here.' },
+          { k:'Skills:', t:'Teamwork, Excel, customer service', p:0, why:'Relevant skills for a sales job. Good.' } ]} ]},
+      { stage:'After', type:'tiles', variants:[
+        { word:'w4', text:'You didn\'t get the job, but you met great people. Staying in touch with them is called…', why:'Most jobs come through people you know. Keep your network warm.' },
+        { word:'w5', text:'The recruiter says: "Next time, show us more of your work." You need a…', why:'A portfolio shows what you can do in seconds.' },
+        { word:'w6', text:'You got a rejection email. Before applying again, politely ask for…', why:'Feedback turns a "no" into a lesson for the next interview.' } ]}
     ]},
   { key:'future', name:'The Future', year:2040, icon:'bot', outfit:'goggles', intro:'2040: AI recruiters, VR offices. Stay human.',
     scenarios:[
-      { stage:'Before', text:'You have an interview in a VR office tomorrow.', options:[
-        { t:'Practise with an AI interview assistant and use its feedback', p:10, why:'AI as a coach: you practised and improved with real feedback.' },
-        { t:'Let the AI write answers and memorise them', p:5, why:'Memorised AI lines sound robotic. Make them your own.' },
-        { t:'Don\'t prepare, because the AI will figure it out', p:0, why:'The AI can\'t do the interview for you. Preparing is still your job.' } ]},
-      { stage:'During', text:'An AI recruiter gives you a practical task.', options:[
-        { t:'Solve it step by step and explain your thinking', p:10, why:'In 2040 recruiters value how you think, not just the answer.' },
-        { t:'Rush to finish as fast as possible', p:5, why:'Fast, but they couldn\'t follow your reasoning.' },
-        { t:'Ask another AI to do it for you', p:0, why:'Caught! Integrity checks spot outsourced answers instantly.' } ]},
-      { stage:'After', text:'The AI\'s instant feedback says your teamwork skills are weak.', options:[
-        { t:'Follow the recommended training', p:10, why:'Turning feedback into action is the skill of the future.' },
-        { t:'Save the feedback for later', p:5, why:'"Later" often means never. Act while it\'s fresh.' },
-        { t:'Argue with the AI recruiter', p:0, why:'Arguing proves the exact weakness it pointed out.' } ]}
+      { stage:'Before', type:'order', variants:[
+        { text:'Your VR interview is tomorrow. Put your prep in the right order!', why:'Tech first, then practice, arrive early, and follow up after.', steps:[
+          'Charge your VR headset', 'Practise with an AI interview coach', 'Join the VR office 5 minutes early', 'Send a thank-you message after' ]},
+        { text:'You found a dream job in 2040. Put the steps in order!', why:'Research, prepare your proof, apply, then plan your own questions.', steps:[
+          'Research the company\'s mission', 'Update your skills portfolio', 'Apply through the AI job portal', 'Prepare questions for the recruiter' ]},
+        { text:'The job needs a skill you don\'t have yet. Put the steps in order!', why:'Find the gap, learn it, prove it, then show it.', steps:[
+          'Find out which skill is missing', 'Take a short online course', 'Build a small project with it', 'Add the project to your portfolio' ]} ]},
+      { stage:'During', type:'tiles', variants:[
+        { word:'w7', text:'The AI recruiter says: "This job changes every year. We need people who are…"', why:'In 2040, being able to change fast matters more than knowing everything.' },
+        { word:'w8', text:'"Half of today\'s skills will be outdated soon." Learning new ones is called…', why:'Never stop learning: it\'s the new job security.' },
+        { word:'w9', text:'The AI asks: "What can you do that a robot can\'t?" Answer with…', why:'Understanding people is the most human skill of all.' } ]},
+      { stage:'After', type:'qcm', variants:[
+        { text:'The AI\'s instant feedback says your teamwork skills are weak.', options:[
+          { t:'Follow the recommended training', p:10, why:'Turning feedback into action is the skill of the future.' },
+          { t:'Save the feedback for later', p:5, why:'"Later" often means never. Act while it\'s fresh.' },
+          { t:'Argue with the AI recruiter', p:0, why:'Arguing proves the exact weakness it pointed out.' } ]},
+        { text:'The AI says you\'re "a good match, but not yet."', options:[
+          { t:'Ask which skills to build and make a plan', p:10, why:'"Not yet" is an invitation. A plan turns it into a "yes".' },
+          { t:'Wait for them to contact you again', p:5, why:'They might, but improving first makes it far more likely.' },
+          { t:'Make a fake profile and apply again', p:0, why:'Identity checks in 2040 catch this instantly. You\'re blocked now.' } ]},
+        { text:'You\'re hired! Your first day starts with an AI mentor.', options:[
+          { t:'Ask questions, take notes, and also meet your human team', p:10, why:'Use the AI to learn, and the people to belong. Perfect start.' },
+          { t:'Do only what the AI tells you', p:5, why:'You\'ll learn the tasks, but not the people you work with.' },
+          { t:'Skip the onboarding', p:0, why:'Skipping day one means struggling on day two.' } ]} ]}
     ]}
 ];
-/* Extra questions: every student gets a random question for each slot (still Before/During/After in every era),
-   so neighbours usually see different questions. Add more here: { text, options:[{ t, p, why }×3] }. */
-const BANK = {
-  past:[
-    [ { text:"A friend says the post office is hiring.", options:[
-        { t:"Ask your friend to introduce you to the manager", p:10, why:"In 1985 a personal recommendation opened doors faster than anything." },
-        { t:"Write a letter asking for an application form", p:5, why:"Polite and proper, but slow. A personal introduction gets you noticed." },
-        { t:"Assume the job is already taken", p:0, why:"You never asked, so you never had a chance." } ]},
-      { text:"You need a typed CV, but you don't own a typewriter.", options:[
-        { t:"Use the library's typewriter and ask someone to check your spelling", p:10, why:"Resourceful and careful: a clean, typed CV looked professional." },
-        { t:"Write it by hand, neatly", p:5, why:"Neat handwriting was acceptable, but a typed CV stood out more." },
-        { t:"Send a messy handwritten note full of crossings-out", p:0, why:"A messy CV says \"I don't care\". It went straight in the bin." } ]} ],
-    [ { text:"The manager asks, \"Why do you want to work here?\"", options:[
-        { t:"Mention something specific you learned about the company", p:10, why:"Showing you did your homework proves real interest." },
-        { t:"\"I need a stable job.\"", p:5, why:"Honest, but it's about you, not about them." },
-        { t:"\"My mum told me to apply.\"", p:0, why:"Recruiters want your motivation, not your mum's." } ]},
-      { text:"Your bus breaks down and you're going to be late.", options:[
-        { t:"Call from a phone box to warn them and apologise", p:10, why:"Warning them early shows respect and responsibility." },
-        { t:"Arrive late and apologise at the door", p:5, why:"Apologising helps, but they waited without knowing why." },
-        { t:"Don't go at all", p:0, why:"No call, no show: that door is now closed." } ]} ],
-    [ { text:"Two weeks pass with no news.", options:[
-        { t:"Send one polite follow-up letter", p:10, why:"One polite reminder shows interest without pressure." },
-        { t:"Keep checking your mailbox", p:5, why:"Patience is fine, but a short follow-up could have helped." },
-        { t:"Show up at the office unannounced and demand an answer", p:0, why:"Demanding answers looks aggressive. They'll remember you, for the wrong reason." } ]},
-      { text:"They offer you the job by phone, but the salary is low.", options:[
-        { t:"Thank them and politely ask if the salary can be discussed", p:10, why:"Grateful and confident: asking politely is professional." },
-        { t:"Accept immediately", p:5, why:"You got the job, but you never found out if you could earn more." },
-        { t:"Hang up on them", p:0, why:"Offer gone. And they will tell other managers about it." } ]} ] ],
-  present:[
-    [ { text:"The job ad asks for skills you only partly have.", options:[
-        { t:"Apply and honestly highlight the related skills you do have", p:10, why:"Few people match 100%. Honest, related skills get interviews." },
-        { t:"Apply with the same generic CV you send everywhere", p:5, why:"Better than nothing, but a CV made for this job works much better." },
-        { t:"Lie on your CV", p:0, why:"Lies are easy to check today and get you fired later." } ]},
-      { text:"The recruiter will probably look you up online.", options:[
-        { t:"Clean up your social media and update LinkedIn", p:10, why:"Your online profile is your first impression now. Make it count." },
-        { t:"Set all your accounts to private", p:5, why:"Safe, but they find nothing good about you either." },
-        { t:"Keep the party photo as your profile picture", p:0, why:"The recruiter saw it. So did their whole team." } ]} ],
-    [ { text:"Your Wi-Fi freezes in the middle of an answer.", options:[
-        { t:"Rejoin quickly (use your phone's hotspot), apologise and continue", p:10, why:"Calm under pressure, with a backup plan: that's what they want to see." },
-        { t:"Wait and hope it comes back", p:5, why:"It came back, but you lost time and looked unprepared." },
-        { t:"Leave the call and never rejoin", p:0, why:"Technical problems happen. Disappearing is what they remember." } ]},
-      { text:"They ask, \"Tell me about a weakness.\"", options:[
-        { t:"Name a real weakness and say how you're improving it", p:10, why:"Self-awareness plus a plan to improve is exactly the right answer." },
-        { t:"\"I'm a perfectionist.\"", p:5, why:"Recruiters hear this all day. It sounds rehearsed." },
-        { t:"\"I have no weaknesses.\"", p:0, why:"Everyone has weaknesses. This sounds arrogant or dishonest." } ]} ],
-    [ { text:"The interview went well. What now?", options:[
-        { t:"Send a short thank-you email within 24 hours", p:10, why:"Quick, polite and memorable: it keeps you top of mind." },
-        { t:"Send a LinkedIn connection request with no message", p:5, why:"A connection is nice, but a short note would mean much more." },
-        { t:"Send 5 follow-up emails the same day", p:0, why:"Five emails in one day feels like spam, not motivation." } ]},
-      { text:"You get an offer, but you're still waiting to hear from another company.", options:[
-        { t:"Thank them and politely ask for a few days to decide", p:10, why:"Honest and professional. Most companies accept a short delay." },
-        { t:"Say yes without thinking", p:5, why:"A job is good news, but big decisions deserve a moment." },
-        { t:"Accept now and cancel later if the other company says yes", p:0, why:"Breaking a promise burns bridges. Industries are smaller than you think." } ]} ] ],
-  future:[
-    [ { text:"An AI scans your online footprint before the interview.", options:[
-        { t:"Make sure your portfolio and profiles show your real projects", p:10, why:"Real, visible work is the best proof in a world of AI screening." },
-        { t:"Hide everything", p:5, why:"Nothing bad shows up, but nothing good does either." },
-        { t:"Buy fake reviews and skill badges", p:0, why:"The AI detects fakes in seconds. Instant rejection." } ]},
-      { text:"The job needs a skill that didn't exist 2 years ago.", options:[
-        { t:"Take a short online course and build a small project with it", p:10, why:"Learning fast and proving it with a project is the #1 future skill." },
-        { t:"Watch one video about it", p:5, why:"A start, but one video won't convince anyone." },
-        { t:"\"I'll learn it on the job.\"", p:0, why:"They need someone who already started learning." } ]} ],
-    [ { text:"In the VR interview, your avatar can look like anything.", options:[
-        { t:"A professional avatar that looks like you", p:10, why:"Even in VR, being recognisable and professional builds trust." },
-        { t:"A cool cartoon version of yourself", p:5, why:"Fun, but it might not be taken seriously for this job." },
-        { t:"A dragon in sunglasses", p:0, why:"Memorable, yes. Hired, no." } ]},
-      { text:"The AI asks how you'd work with a robot teammate.", options:[
-        { t:"Explain how you'd split the work: the robot does repetitive tasks, you do the creative and human ones", p:10, why:"Knowing what humans do best next to machines is the future of work." },
-        { t:"\"I'd let the robot do everything.\"", p:5, why:"Then why would they need you?" },
-        { t:"\"I'd just ignore the robot.\"", p:0, why:"Refusing to work with your team, human or not, is a red flag." } ]} ],
-    [ { text:"The AI says you're \"a good match, but not yet.\"", options:[
-        { t:"Ask which skills to build and make a plan", p:10, why:"\"Not yet\" is an invitation. A plan turns it into a \"yes\"." },
-        { t:"Wait for them to contact you again", p:5, why:"They might, but improving first makes it far more likely." },
-        { t:"Make a fake profile and apply again", p:0, why:"Identity checks in 2040 catch this instantly. You're blocked now." } ]},
-      { text:"You're hired! Your first day starts with an AI mentor.", options:[
-        { t:"Ask questions, take notes, and also meet your human team", p:10, why:"Use the AI to learn, and the people to belong. Perfect start." },
-        { t:"Do only what the AI tells you", p:5, why:"You'll learn the tasks, but not the people you work with." },
-        { t:"Skip the onboarding", p:0, why:"Skipping day one means struggling on day two." } ]} ] ]
-};
-ERAS.forEach(e => e.scenarios.forEach((sc, j) => { sc.variants = [{ text:sc.text, options:sc.options }, ...BANK[e.key][j]]; }));
 // one random question per slot for this student
 const pickQuestions = () => ERAS.map(e => e.scenarios.map(sc => Math.floor(Math.random() * sc.variants.length)));
 const STAGE_LABEL = { Before:'Before the interview', During:'During the interview', After:'After the interview' };
+// time per format (ms) and the one-line instruction under each question
+const DUR = { qcm:20000, pack:20000, bin:20000, spot:20000, order:25000, tiles:30000 };
+const HOWTO = { pack:['briefcase','Pick the 3 things you need'], bin:['shuffle','Swipe right to keep, left to bin'], spot:['eye','Tap the biggest mistake'],
+  order:['ladder','Tap the steps in the right order'], tiles:['sparkle','Build the word to fill the class crossword'] };
 const AVATARS = Icons.ids;
 const avatarId = v => Icons.legacy[v] || (AVATARS.includes(v) ? v : AVATARS[0]);
-const DURATION = 20000;
 
 /* =====================================================================
    HELPERS
@@ -746,7 +834,7 @@ document.addEventListener('pointerdown', () => Sound.unlock(), { once:true });
    ===================================================================== */
 let playerId = localStorage.getItem('gh_id');
 if (!playerId) { playerId = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('gh_id', playerId); }
-const S = { name:'', avatar: avatarId(localStorage.getItem('gh_avatar')), era:0, stage:0, score:0, eraScores:[0,0,0], timeMs:0, streak:0, bestStreak:0, opts:[], locked:true };
+const S = { name:'', avatar: avatarId(localStorage.getItem('gh_avatar')), era:0, stage:0, score:0, eraScores:[0,0,0], timeMs:0, streak:0, bestStreak:0, opts:[], locked:true, words:[], dur:20000 };
 S.round = 'default';
 const alreadyPlayed = () => localStorage.getItem('gh_done') === S.round;
 
@@ -881,7 +969,7 @@ async function start(){
   vibrate(30); Sound.play('tap');
   localStorage.setItem('gh_name', name);
   $('#name').blur();
-  Object.assign(S, { name, era:0, stage:0, score:0, eraScores:[0,0,0], timeMs:0, streak:0, bestStreak:0 });
+  Object.assign(S, { name, era:0, stage:0, score:0, eraScores:[0,0,0], timeMs:0, streak:0, bestStreak:0, words:[] });
   $('#startBtn').disabled = true;
   const joining = join(name);
   if (!RM) {
@@ -913,7 +1001,7 @@ function beginGame(){
 
 /* ---------- waiting room: phones wait until the host presses Start on the dashboard ---------- */
 const DOING = ['Straightening tie…','Practising a firm handshake','Pretending to read the company website','Checking teeth for spinach',
-  'Rehearsing "my biggest weakness"…','Googling "how to look confident"','Stretching typing fingers','Breathing in… breathing out…'];
+  'Rehearsing "my biggest weakness"…','Googling "how to look confident"','Stretching typing fingers','Breathing in… breathing out…','Warming up for the class crossword…'];
 let wrPoll = 0, wrDoingT = 0, wrTl = null, lastCount = 0;
 function enterWaitingRoom(){
   show('s-lobby');
@@ -1050,9 +1138,9 @@ function buildTimer(){
       <circle class="arc" id="tArc" cx="30" cy="30" r="25" fill="none" stroke="#22D3EE" stroke-width="5" stroke-linecap="round" stroke-dasharray="157.08" stroke-dashoffset="0"/></svg><div class="sec" id="tSec">20</div></div>`;
   }
 }
-const T = { t0:0, raf:0, on:false, lastSec:21 };
+const T = { t0:0, raf:0, on:false, lastSec:99 };
 function renderTimer(rem){
-  const k = ERAS[S.era].key, frac = rem / DURATION, sec = Math.ceil(rem / 1000), secEl = $('#tSec');
+  const k = ERAS[S.era].key, frac = rem / S.dur, sec = Math.ceil(rem / 1000), secEl = $('#tSec');
   if (k === 'past') { $('#hand').setAttribute('transform', `rotate(${(1 - frac) * 360} 32 32)`); secEl.textContent = sec; }
   else if (k === 'present') { $('#tFill').style.transform = `scaleX(${frac})`; secEl.textContent = sec + 's'; }
   else { $('#tArc').setAttribute('stroke-dashoffset', 157.08 * (1 - frac)); secEl.textContent = sec; }
@@ -1060,12 +1148,12 @@ function renderTimer(rem){
   document.body.classList.toggle('danger', rem < 5000 && rem > 0);
 }
 function startTimer(){
-  T.t0 = performance.now(); T.on = true; T.lastSec = 21;
-  const loop = () => { if (!T.on) return; const rem = Math.max(0, DURATION - (performance.now() - T.t0)); renderTimer(rem);
-    if (rem <= 0) return choose(-1); T.raf = requestAnimationFrame(loop); };
+  T.t0 = performance.now(); T.on = true; T.lastSec = 99;
+  const loop = () => { if (!T.on) return; const rem = Math.max(0, S.dur - (performance.now() - T.t0)); renderTimer(rem);
+    if (rem <= 0) return (S.onTimeout || timeUp)(); T.raf = requestAnimationFrame(loop); };
   loop();
 }
-function stopTimer(){ T.on = false; cancelAnimationFrame(T.raf); document.body.classList.remove('danger'); return Math.min(DURATION, performance.now() - T.t0); }
+function stopTimer(){ T.on = false; cancelAnimationFrame(T.raf); document.body.classList.remove('danger'); return Math.min(S.dur, performance.now() - T.t0); }
 
 function typeText(el, str){
   const k = ERAS[S.era].key; el.classList.remove('typed');
@@ -1086,21 +1174,24 @@ function typeText(el, str){
 
 async function playStage(j){
   S.stage = j; S.locked = true;
-  const era = ERAS[S.era], slot = era.scenarios[j], sc = { stage:slot.stage, ...slot.variants[(S.picks || [])[S.era]?.[j] || 0] };
+  const era = ERAS[S.era], slot = era.scenarios[j];
+  const sc = { stage:slot.stage, type:slot.type, ...slot.variants[(S.picks || [])[S.era]?.[j] || 0] };
+  S.cur = sc; S.dur = DUR[sc.type]; S.hint = false; S.wordSolved = null; S.onTimeout = null;
   document.querySelectorAll('.dot').forEach((d, k) => { d.classList.toggle('done', k < j); d.classList.toggle('now', k === j); });
   $('#stageTag').textContent = STAGE_LABEL[sc.stage];
+  $('#howTo').innerHTML = HOWTO[sc.type] ? Icons.svg(HOWTO[sc.type][0], 'mono') + ' ' + HOWTO[sc.type][1] : '';
   $('#fb').className = '';
   gsap.set('#nextBtn', { opacity:0 });
-  buildTimer(); renderTimer(DURATION);
-  S.opts = shuffle(sc.options);
-  $('#answers').innerHTML = S.opts.map((o, i) => `<button class="ans" data-i="${i}"><span class="lbl">${'ABC'[i]}</span><span class="txt">${esc(o.t)}</span><span class="x">${Icons.svg('xmark')}</span></button>`).join('');
-  $('#answers').querySelectorAll('.ans').forEach(b => b.onclick = () => choose(+b.dataset.i));
+  buildTimer(); renderTimer(S.dur);
+  const box = $('#answers'); box.className = 'fmt-' + sc.type; box.innerHTML = '';
+  RENDER[sc.type](sc, box);
   gsap.set('.q-area, #answers, .meta', { opacity:1, y:0 });
   gsap.fromTo('.meta', { opacity:0, y:-10 }, { opacity:1, y:0, duration:.35 });
   gsap.fromTo('#stageTag', { opacity:0, scale:RM?1:.6 }, { opacity:1, scale:1, duration:.4, ease:'back.out(2.5)' });
   const textTw = typeText($('#qText'), sc.text);
-  const ansTw = RM ? gsap.fromTo('.ans', { opacity:0 }, { opacity:1, duration:.3 })
-    : gsap.fromTo('.ans', { y:70, opacity:0 }, { y:0, opacity:1, duration:.5, stagger:.1, ease:'back.out(1.5)', delay:.25, clearProps:'transform' });
+  const parts = sc.type === 'qcm' ? '.ans' : '#answers > *';
+  const ansTw = RM ? gsap.fromTo(parts, { opacity:0 }, { opacity:1, duration:.3 })
+    : gsap.fromTo(parts, { y:70, opacity:0 }, { y:0, opacity:1, duration:.5, stagger:.1, ease:'back.out(1.5)', delay:.25, clearProps:'transform' });
   await Promise.race([Promise.all([textTw, ansTw]), wait(1800)]);
   S.locked = false;
   startTimer();
@@ -1153,62 +1244,253 @@ function onFire(){
   boom({ particleCount:40, spread:70, origin:{ y:.25 }, colors:['#f97316','#ef4444','#facc15'] });
 }
 
-function choose(i){
-  if (S.locked) return; S.locked = true;
+/* ---------- answering: shared by every format ---------- */
+const TIMEOUT_WHY = 'Recruiters don\'t wait forever. Decide faster next time!';
+const TITLES = { best:'Best move!', ok:'Not bad…', bad:'Ouch!' };
+// stop the clock and add the points; returns 'best' | 'ok' | 'bad'
+function settle(pts, timedOut){
   const elapsed = stopTimer();
-  S.timeMs += i < 0 ? DURATION : elapsed;
-  const btns = [...document.querySelectorAll('.ans')];
-  btns.forEach(b => b.disabled = true);
-  const o = i < 0 ? null : S.opts[i], pts = o ? o.p : 0, kind = pts === 10 ? 'best' : pts === 5 ? 'ok' : 'bad';
+  S.timeMs += timedOut ? S.dur : elapsed;
+  const kind = pts === 10 ? 'best' : pts === 5 ? 'ok' : 'bad';
   S.score += pts; S.eraScores[S.era] += pts;
   if (kind === 'best') { S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak); } else { S.streak = 0; document.body.classList.remove('onfire'); }
-
-  // feedback panel content
+  return kind;
+}
+function fillFb(kind, pts, title, why){
   $('#fbIcon').innerHTML = Icons.svg({ best:'check', ok:'alert', bad:'xmark' }[kind]);
-  $('#fbTitle').textContent = !o ? 'Time\'s up!' : { best:'Best move!', ok:'Not bad…', bad:'Ouch!' }[kind];
+  $('#fbTitle').textContent = title;
   $('#fbPts').textContent = pts ? '+' + pts : '0 pts';
-  $('#fbWhy').textContent = o ? o.why : 'Recruiters don\'t wait forever. Decide faster next time!';
-
-  const chosen = o ? btns[i] : null;
-  const others = btns.filter(b => b !== chosen);
-  if (RM) {
-    others.forEach(b => b.style.display = 'none');
+  $('#fbWhy').textContent = why;
+}
+function showFb(kind){
+  $('#fb').className = 'show ' + kind;
+  if (RM) gsap.fromTo('#fb', { opacity:0 }, { opacity:1, duration:.25 });
+  else gsap.fromTo('#fb', { y:40, opacity:0 }, { y:0, opacity:1, duration:.45, ease:'back.out(1.4)', delay:.15 });
+  gsap.fromTo('#nextBtn', { opacity:0, y:10 }, { opacity:1, y:0, duration:.3, delay:RM ? 0 : .55 });
+  setTimeout(() => $('#fb').scrollIntoView({ behavior:RM ? 'auto' : 'smooth', block:'end' }), RM ? 0 : 500);
+}
+// sounds, haptics, effects, score counter and the live progress POST
+function rewardFx(kind, el, pts){
+  const at = el || $('#answers');
+  if (kind === 'best') {
+    vibrate(30); Sound.play('chime');
+    if (ERAS[S.era].key !== 'future') floatUp('+10', at, '#16a34a');
+    eraBestEffect(at);
+    const r = at.getBoundingClientRect();
+    boom({ particleCount:45, spread:60, startVelocity:28, scalar:.8, origin:{ x:(r.left + r.width / 2) / innerWidth, y:Math.max(0, r.top) / innerHeight } });
+    if (S.streak > 0 && S.streak % 3 === 0) setTimeout(onFire, 700);
+  } else if (kind === 'ok') {
+    vibrate(30); Sound.play('meh'); floatUp('+5', at, '#ca8a04');
+    if (!RM && el) gsap.to(el, { keyframes:[{ rotation:-3 },{ rotation:3 },{ rotation:-2 },{ rotation:1 },{ rotation:0 }], duration:.6, delay:.3 });
   } else {
-    // fade others, then collapse them with Flip so the chosen card glides into place
-    gsap.to(others, { opacity:0, scale:.9, duration:.2 });
+    vibrate([90,50,90]); Sound.play('buzz'); shakeScreen();
+    const x = el && el.querySelector('.x'); if (x && !RM) gsap.to(x, { scale:1, duration:.35, ease:'back.out(3)', delay:.2 });
   }
+  if (pts) setTimeout(() => countScore(S.score), 350);
+  if (S.counted) api('/api/game', { action:'progress', id:playerId, name:S.name, avatar:S.avatar, score:S.score, step:S.era * 3 + S.stage + 1,
+    timeMs:Math.round(S.timeMs), streak:S.streak, best:S.bestStreak, last:pts, ...(S.wordSolved ? { word:S.wordSolved } : {}) }).catch(() => {});
+}
+// every non-QCM format ends here
+function resolve(pts, why, el, opts = {}){
+  if (S.locked && !opts.force) return; S.locked = true;
+  const kind = settle(pts, !!opts.timedOut);
+  $('#answers').classList.add('locked');
+  fillFb(kind, pts, opts.title || (opts.timedOut ? 'Time\'s up!' : TITLES[kind]), why);
+  setTimeout(() => showFb(kind), RM ? 0 : 450);
+  rewardFx(kind, el, pts);
+}
+function timeUp(){ if (S.locked) return; S.locked = true; if (S.reveal) S.reveal(); S.locked = false; resolve(0, TIMEOUT_WHY, null, { timedOut:true }); }
+
+/* ---------- format: classic multiple choice ---------- */
+function renderQcm(sc, box){
+  S.opts = shuffle(sc.options);
+  box.innerHTML = S.opts.map((o, i) => `<button class="ans" data-i="${i}"><span class="lbl">${'ABC'[i]}</span><span class="txt">${esc(o.t)}</span><span class="x">${Icons.svg('xmark')}</span></button>`).join('');
+  box.querySelectorAll('.ans').forEach(b => b.onclick = () => choose(+b.dataset.i));
+  S.onTimeout = () => choose(-1); S.reveal = null;
+}
+function choose(i){
+  if (S.locked) return; S.locked = true;
+  const o = i < 0 ? null : S.opts[i], pts = o ? o.p : 0;
+  const kind = settle(pts, i < 0);
+  const btns = [...document.querySelectorAll('.ans')];
+  btns.forEach(b => b.disabled = true);
+  fillFb(kind, pts, !o ? 'Time\'s up!' : TITLES[kind], o ? o.why : TIMEOUT_WHY);
+  const chosen = o ? btns[i] : null, others = btns.filter(b => b !== chosen);
+  if (RM) others.forEach(b => b.style.display = 'none');
+  else gsap.to(others, { opacity:0, scale:.9, duration:.2 });   // fade others, then collapse them with Flip so the chosen card glides into place
   setTimeout(() => {
     const st = Flip.getState(btns);
     others.forEach(b => b.style.display = 'none');
     if (!RM && chosen) Flip.from(st, { duration:.35, ease:'power2.inOut' });
-    $('#fb').className = 'show ' + kind;
-    if (RM) gsap.fromTo('#fb', { opacity:0 }, { opacity:1, duration:.25 });
-    else gsap.fromTo('#fb', { y:40, opacity:0 }, { y:0, opacity:1, duration:.45, ease:'back.out(1.4)', delay:.15 });
-    gsap.fromTo('#nextBtn', { opacity:0, y:10 }, { opacity:1, y:0, duration:.3, delay:RM ? 0 : .55 });
+    showFb(kind);
   }, RM || !chosen ? 0 : 220);
-
   if (chosen) {
     if (!RM) gsap.timeline().to(chosen, { rotateX:90, duration:.13, ease:'power1.in' }).call(() => chosen.classList.add(kind)).to(chosen, { rotateX:0, duration:.28, ease:'back.out(2)' });
     else chosen.classList.add(kind);
   }
-  if (kind === 'best') {
-    vibrate(30); Sound.play('chime');
-    if (ERAS[S.era].key !== 'future') floatUp('+10', chosen, '#16a34a');
-    eraBestEffect(chosen);
-    const r = chosen.getBoundingClientRect();
-    boom({ particleCount:45, spread:60, startVelocity:28, scalar:.8, origin:{ x:(r.left + r.width / 2) / innerWidth, y:r.top / innerHeight } });
-    if (S.streak > 0 && S.streak % 3 === 0) setTimeout(onFire, 700);
-  } else if (kind === 'ok') {
-    vibrate(30); Sound.play('meh'); floatUp('+5', chosen, '#ca8a04');
-    if (!RM) gsap.to(chosen, { keyframes:[{ rotation:-3 },{ rotation:3 },{ rotation:-2 },{ rotation:1 },{ rotation:0 }], duration:.6, delay:.3 });
-  } else {
-    vibrate([90,50,90]); Sound.play('buzz'); shakeScreen();
-    if (chosen && !RM) gsap.to(chosen.querySelector('.x'), { scale:1, duration:.35, ease:'back.out(3)', delay:.2 });
-  }
-  if (pts) setTimeout(() => countScore(S.score), 350);
-  if (S.counted) api('/api/game', { action:'progress', id:playerId, name:S.name, avatar:S.avatar, score:S.score, step:S.era * 3 + S.stage + 1,
-    timeMs:Math.round(S.timeMs), streak:S.streak, best:S.bestStreak, last:pts }).catch(() => {});
+  rewardFx(kind, chosen, pts);
 }
+
+/* ---------- format: pack your bag (pick the 3 useful items) ---------- */
+function renderPack(sc, box){
+  const items = shuffle(sc.items), picked = new Set();
+  box.innerHTML = `<div class="pack">${items.map((it, i) => `<button class="pk" data-i="${i}"><span class="pk-ic">${Icons.svg(it.ic)}</span><span class="pk-t">${esc(it.t)}</span><span class="pk-m"></span></button>`).join('')}</div>
+    <div class="bag"><span class="bag-ic">${Icons.svg('briefcase')}</span><span><b id="bagN">0</b>/3 packed</span></div>`;
+  const btns = [...box.querySelectorAll('.pk')], bag = box.querySelector('.bag');
+  const mark = () => btns.forEach((b, i) => { const it = items[i];
+    b.classList.add(it.ok ? (picked.has(i) ? 'good' : 'miss') : (picked.has(i) ? 'wrong' : 'dim'));
+    b.querySelector('.pk-m').innerHTML = it.ok ? Icons.svg('check') : picked.has(i) ? Icons.svg('xmark') : ''; });
+  const evaluate = () => {
+    const right = [...picked].filter(i => items[i].ok).length, pts = right === 3 ? 10 : right === 2 ? 5 : 0;
+    const wrong = items.find((it, i) => picked.has(i) && !it.ok);
+    mark(); resolve(pts, wrong ? `${wrong.t}? ${wrong.why}` : sc.why, bag);
+  };
+  btns.forEach((b, i) => b.onclick = () => {
+    if (S.locked) return;
+    if (picked.has(i)) picked.delete(i); else picked.add(i);
+    b.classList.toggle('in', picked.has(i)); $('#bagN').textContent = picked.size;
+    Sound.play('tap'); vibrate(15);
+    if (!RM) { gsap.fromTo(b, { scale:.9 }, { scale:1, duration:.35, ease:'back.out(3)' }); if (picked.has(i)) gsap.fromTo(bag, { y:-6 }, { y:0, duration:.4, ease:'bounce.out' }); }
+    if (picked.size === 3) { S.locked = true; setTimeout(() => { S.locked = false; evaluate(); }, 280); }
+  });
+  S.reveal = mark; S.onTimeout = timeUp;
+}
+
+/* ---------- format: keep or bin (swipe cards) ---------- */
+function renderBin(sc, box){
+  const cards = shuffle(sc.cards), res = [];
+  box.innerHTML = `<div class="bin"><div class="stack">${cards.map((c, i) => `<div class="bc" data-i="${i}" style="z-index:${10 - i}"><span class="tg keep">KEEP</span><span class="tg toss">BIN</span><p>${esc(c.t)}</p></div>`).join('')}</div>
+    <div class="bin-btns"><button class="bb no">${Icons.svg('xmark', 'mono')} Bin</button><span class="bin-n" id="binN">1/${cards.length}</span><button class="bb yes">${Icons.svg('check', 'mono')} Keep</button></div></div>`;
+  const els = [...box.querySelectorAll('.bc')];
+  els.forEach((el, i) => gsap.set(el, { y:i * 8, scale:1 - i * .04, rotation:i % 2 ? 2 : -2 }));
+  let ci = 0;
+  const summary = () => {
+    const rows = cards.map((c, i) => { const ok = res[i] === undefined ? null : res[i] === c.keep;
+      return `<div class="${ok ? 'r' : 'w'}">${Icons.svg(ok ? 'check' : 'xmark', 'mono')}<span>${esc(c.t)}</span><b>${c.keep ? 'KEEP' : 'BIN'}</b></div>`; }).join('');
+    box.querySelector('.bin').innerHTML = `<div class="sum">${rows}</div>`;
+    if (!RM) gsap.from('.sum > div', { x:-30, opacity:0, stagger:.06, duration:.3 });
+  };
+  const decide = keep => {
+    if (S.locked || ci >= cards.length) return;
+    const el = els[ci], c = cards[ci], ok = keep === c.keep; res[ci] = keep; ci++;
+    el.classList.add(keep ? 'k' : 'b', ok ? 'good' : 'wrong');
+    Sound.play(ok ? 'pop' : 'buzz'); vibrate(ok ? 15 : [40,30,40]);
+    const done = () => { el.remove(); if (ci < cards.length) { $('#binN').textContent = `${ci + 1}/${cards.length}`;
+        els.slice(ci).forEach((e, k) => gsap.to(e, { y:k * 8, scale:1 - k * .04, duration:.25 })); } else finish(); };
+    if (RM) done(); else gsap.to(el, { x:keep ? 420 : -420, rotation:keep ? 25 : -25, opacity:0, duration:.38, ease:'power2.in', delay:.12, onComplete:done });
+  };
+  const finish = () => {
+    const right = cards.filter((c, i) => res[i] === c.keep).length, pts = right === cards.length ? 10 : right === cards.length - 1 ? 5 : 0;
+    const miss = cards.find((c, i) => res[i] !== c.keep);
+    summary(); resolve(pts, miss ? `${/^"/.test(miss.t) ? miss.t : '"' + miss.t + '"'} → ${miss.keep ? 'keep' : 'bin'}. ${miss.why}` : sc.why, box.querySelector('.sum'));
+  };
+  els.forEach(el => {   // swipe with a finger, or use the buttons
+    let x0 = null, dx = 0;
+    el.addEventListener('pointerdown', e => { if (S.locked || +el.dataset.i !== ci) return; x0 = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0;
+      gsap.set(el, { x:dx, rotation:dx / 14 }); el.classList.toggle('pk-k', dx > 30); el.classList.toggle('pk-b', dx < -30); });
+    const up = () => { if (x0 === null) return; x0 = null; el.classList.remove('pk-k', 'pk-b');
+      if (Math.abs(dx) > 80) decide(dx > 0); else gsap.to(el, { x:0, rotation:-2, duration:.3, ease:'back.out(2)' }); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+  box.querySelector('.bb.yes').onclick = () => decide(true);
+  box.querySelector('.bb.no').onclick = () => decide(false);
+  S.reveal = () => { summary(); }; S.onTimeout = timeUp;
+}
+
+/* ---------- format: spot the mistake (tap a line) ---------- */
+const DOC_IC = { call:'video', mail:'mail', cv:'clipboard' };
+function renderSpot(sc, box){
+  box.innerHTML = `<div class="doc doc-${sc.doc}"><div class="doc-h">${Icons.svg(DOC_IC[sc.doc] || 'clipboard', 'mono')}<span>${esc(sc.title)}</span></div>
+    ${sc.lines.map((l, i) => `<button class="seg" data-i="${i}"><span class="k">${esc(l.k)}</span> <span class="v">${esc(l.t)}</span></button>`).join('')}</div>`;
+  const segs = [...box.querySelectorAll('.seg')];
+  const showAnswer = () => segs.forEach((s, i) => { if (sc.lines[i].p === 10) s.classList.add('answer'); });
+  segs.forEach((s, i) => s.onclick = () => {
+    if (S.locked) return; const l = sc.lines[i], kind = l.p === 10 ? 'best' : l.p === 5 ? 'ok' : 'bad';
+    s.classList.add(kind); if (l.p !== 10) showAnswer();
+    resolve(l.p, l.why, s);
+  });
+  S.reveal = showAnswer; S.onTimeout = timeUp;
+}
+
+/* ---------- format: put it in order (tap the steps in sequence) ---------- */
+function renderOrder(sc, box){
+  let items; do { items = shuffle(sc.steps.map((t, i) => ({ t, i }))); } while (items.every((s, k) => s.i === k));
+  const seq = [];
+  box.innerHTML = `<div class="order">${items.map((s, k) => `<button class="os" data-k="${k}"><span class="on"></span><span class="ot">${esc(s.t)}</span><span class="fix"></span></button>`).join('')}</div>`;
+  const btns = [...box.querySelectorAll('.os')];
+  const draw = () => btns.forEach((b, k) => { const p = seq.indexOf(k); b.classList.toggle('set', p >= 0); b.querySelector('.on').textContent = p >= 0 ? p + 1 : ''; });
+  const showRight = () => btns.forEach((b, k) => { const p = seq.indexOf(k), right = p === items[k].i;
+    b.classList.add(right ? 'good' : 'wrong'); if (!right) b.querySelector('.fix').textContent = 'should be ' + (items[k].i + 1); });
+  btns.forEach((b, k) => b.onclick = () => {
+    if (S.locked) return;
+    const p = seq.indexOf(k);
+    if (p >= 0) seq.splice(p); else seq.push(k);     // tapping a numbered step undoes it (and the ones after it)
+    draw(); Sound.play('tap'); vibrate(15);
+    if (!RM && p < 0) gsap.fromTo(b.querySelector('.on'), { scale:.3 }, { scale:1, duration:.4, ease:'back.out(3)' });
+    if (seq.length === items.length) {
+      S.locked = true;
+      setTimeout(() => {
+        const wrongAt = seq.map((k2, pos) => items[k2].i !== pos ? pos : -1).filter(x => x >= 0);
+        const pts = !wrongAt.length ? 10 : wrongAt.length === 2 && wrongAt[1] - wrongAt[0] === 1 ? 5 : 0;
+        showRight(); S.locked = false;
+        resolve(pts, pts === 10 ? sc.why : 'Right order: ' + sc.steps.map((t, i) => `${i + 1}. ${t}`).join(' · '), box.querySelector('.order'));
+      }, 250);
+    }
+  });
+  S.reveal = () => { btns.forEach((b, k) => { b.querySelector('.on').textContent = items[k].i + 1; b.classList.add('set', 'miss'); }); };
+  S.onTimeout = timeUp;
+}
+
+/* ---------- format: word tiles (fills the class crossword) ---------- */
+function renderTiles(sc, box){
+  const w = Crossword.byId[sc.word], word = w.word, n = word.length, slots = Array(n).fill(null);
+  const decoys = [...'BDGMRSTLNEO'].filter(c => !word.includes(c)).sort(() => Math.random() - .5).slice(0, 2);
+  const letters = shuffle([...word, ...decoys]);
+  box.innerHTML = `<div class="tiles"><div class="clue">${Icons.svg('sparkle')}<span>${esc(w.clue)} <small>(${n} letters)</small></span></div>
+    <div class="slots" style="--n:${n}">${Array.from({ length:n }, (_, i) => `<button class="slot" data-i="${i}"></button>`).join('')}</div>
+    <div class="pool">${letters.map((c, i) => `<button class="tl" data-i="${i}">${c}</button>`).join('')}</div>
+    <button class="tl-hint">${Icons.svg('eye', 'mono')} Hint: show the first letter <small>(max +5)</small></button></div>`;
+  const slotEls = [...box.querySelectorAll('.slot')], tiles = [...box.querySelectorAll('.tl')], slotsBox = box.querySelector('.slots'), hintBtn = box.querySelector('.tl-hint');
+  const set = (si, ti) => { slots[si] = ti; slotEls[si].textContent = ti === null ? '' : letters[ti]; slotEls[si].classList.toggle('full', ti !== null); };
+  const check = () => {
+    if (slots.some(s => s === null)) return;
+    const guess = slots.map(t => letters[t]).join('');
+    if (guess === word) {
+      slotsBox.classList.add('right'); hintBtn.remove();
+      box.querySelector('.pool').classList.add('gone');
+      if (!RM) gsap.fromTo(slotEls, { y:0 }, { y:-14, duration:.18, stagger:.04, yoyo:true, repeat:1, ease:'power1.out' });
+      S.wordSolved = w.id; if (!S.words.includes(w.id)) S.words.push(w.id);
+      resolve(S.hint ? 5 : 10, `${sc.why} ${w.word} is now in the class crossword!`, slotsBox, { title:S.hint ? 'Got it, with a hint' : 'Word cracked!' });
+    } else {
+      Sound.play('buzz'); vibrate([40,30,40]);
+      if (!RM) gsap.fromTo(slotsBox, { x:-10 }, { x:0, duration:.5, ease:'elastic.out(1.4,.2)' });
+      slotsBox.classList.add('nope'); setTimeout(() => slotsBox.classList.remove('nope'), 600);
+    }
+  };
+  tiles.forEach((t, ti) => t.onclick = () => {
+    if (S.locked) return;
+    const si = slots.findIndex(s => s === null); if (si < 0) return;
+    set(si, ti); t.classList.add('used'); Sound.play('tap'); vibrate(12);
+    if (!RM) gsap.fromTo(slotEls[si], { scale:.5 }, { scale:1, duration:.3, ease:'back.out(3)' });
+    check();
+  });
+  slotEls.forEach((s, si) => s.onclick = () => {
+    if (S.locked || slots[si] === null || s.classList.contains('lock')) return;
+    tiles[slots[si]].classList.remove('used'); set(si, null); Sound.play('tap');
+  });
+  hintBtn.onclick = () => {
+    if (S.locked || S.hint) return; S.hint = true;
+    if (slots[0] !== null) { tiles[slots[0]].classList.remove('used'); set(0, null); }
+    const ti = letters.findIndex((c, i) => c === word[0] && !tiles[i].classList.contains('used'));
+    set(0, ti); tiles[ti].classList.add('used'); slotEls[0].classList.add('lock');
+    hintBtn.disabled = true; hintBtn.innerHTML = `${Icons.svg('eye', 'mono')} First letter shown · max +5 now`;
+    Sound.play('pop'); check();
+  };
+  S.reveal = () => { slotEls.forEach((s, i) => { s.textContent = word[i]; s.classList.add('full', 'shown'); }); hintBtn.remove(); };
+  S.onTimeout = timeUp;
+}
+const RENDER = { qcm:renderQcm, pack:renderPack, bin:renderBin, spot:renderSpot, order:renderOrder, tiles:renderTiles };
 
 $('#nextBtn').onclick = async () => {
   if ($('#nextBtn').style.opacity === '0') return;
@@ -1259,6 +1541,11 @@ async function reveal(result, submitting){
   $('#cardDate').textContent = new Date().toLocaleDateString();
   $('#resNote').textContent = S.counted ? 'Your first attempt is the one on the leaderboard. Screenshot your card!' : 'Replay for fun: your first score stays on the leaderboard.';
   $('#rankLine').textContent = '';
+  const mine = new Set(S.words), triedTiles = ERAS.flatMap(e => e.scenarios).filter(sc => sc.type === 'tiles').length;
+  $('#xwGrid').innerHTML = Crossword.svg({ solved:mine, mine, cell:20, theme:{ empty:'rgba(255,255,255,.92)', mine:'#FFE58A', line:'#111', ink:'#111' } });
+  $('#xwNote').innerHTML = mine.size ? `You cracked <b>${mine.size}/${triedTiles}</b> words: ${[...mine].map(id => `<b>${Crossword.byId[id].word}</b>`).join(', ')}. Watch the big screen to see the whole class crossword!`
+    : 'No words cracked this time. Your classmates are filling the crossword on the big screen!';
+  gsap.set('#xwCard', { opacity:0 });
 
   const tl = gsap.timeline();
   if (result === 'HIRED') {
@@ -1295,7 +1582,9 @@ async function reveal(result, submitting){
   gsap.to(o, { v:S.score, duration:1.1, delay:.2, ease:'power2.out', onUpdate(){ $('#cardScore').textContent = Math.round(o.v); } });
   gsap.fromTo('#bars .fill', { scaleX:0 }, { scaleX:k => S.eraScores[k] / 30, duration:.9, stagger:.18, delay:.4, ease:'power3.out' });
   gsap.fromTo('#badge', { scale:.5, opacity:0 }, { scale:1, opacity:1, duration:.5, delay:1.1, ease:'back.out(2)', onComplete(){ $('#badge').classList.remove('shine'); void $('#badge').offsetWidth; $('#badge').classList.add('shine'); } });
-  gsap.fromTo('#rankLine, #retry, #resNote', { y:20, opacity:0 }, { y:0, opacity:1, duration:.4, stagger:.1, delay:1.3 });
+  gsap.fromTo('#xwCard', { y:40, opacity:0 }, { y:0, opacity:1, duration:.5, delay:1.2, ease:'back.out(1.4)' });
+  if (!RM) gsap.from('#xwGrid .xc.on', { scale:0, transformOrigin:'center', opacity:0, duration:.35, stagger:.03, delay:1.6, ease:'back.out(2.5)' });
+  gsap.fromTo('#rankLine, #retry, #resNote', { y:20, opacity:0 }, { y:0, opacity:1, duration:.4, stagger:.1, delay:1.5 });
   if (result === 'REJECTED' && !RM) gsap.to('#retry', { y:-8, duration:.35, repeat:5, yoyo:true, ease:'power1.out', delay:2 });
 
   const res = await submitting;
@@ -1320,7 +1609,7 @@ async function postScore(payload){
   return r.json();
 }
 async function submit(result){
-  const payload = { id:playerId, name:S.name, avatar:S.avatar, score:S.score, timeMs:Math.round(S.timeMs), best:S.bestStreak, result };
+  const payload = { id:playerId, name:S.name, avatar:S.avatar, score:S.score, timeMs:Math.round(S.timeMs), best:S.bestStreak, result, words:S.words };
   localStorage.setItem('gh_done', S.round);
   localStorage.setItem('gh_pending', JSON.stringify({ ...payload, ts:Date.now() }));
   for (let k = 0; k < 4; k++) {
