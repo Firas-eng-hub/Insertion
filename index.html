@@ -67,6 +67,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 body.era-past .icon-btn{background:rgba(59,47,47,.15);color:#3B2F2F}
 body.era-present .icon-btn{background:#fff;color:#0f172a;box-shadow:0 2px 10px rgba(15,23,42,.12)}
 .icon-btn svg{width:22px;height:22px}
+/* language switch (join screen only) */
+.lang{position:fixed;top:calc(62px + env(safe-area-inset-top));right:10px;z-index:60;display:flex;flex-direction:column;border:3px solid #111;border-radius:99px;overflow:hidden;box-shadow:3px 3px 0 #E8402F;background:#fff}
+.lang button{border:0;background:none;font:900 13px/1 var(--ft,system-ui);padding:8px 8px;color:#111;cursor:pointer;touch-action:manipulation}
+.lang button.on{background:#111;color:#FFD84D}
 
 /* ---------- lobby (join screen): comic game-show set ---------- */
 body.era-lobby{--ink:#111;--muted:#3a3320}
@@ -156,6 +160,19 @@ body.era-lobby .icon-btn{background:#111;color:#FFD84D;box-shadow:3px 3px 0 #E84
 .wr-stamp{display:inline-block;font-family:'Bowlby One',Impact,sans-serif;font-size:50px;color:#12a150;border:6px solid #12a150;border-radius:12px;padding:0 16px 4px;
   transform:rotate(-6deg);background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 3px #FFD84D,inset 0 0 0 6px #12a150}
 .wr-sub{margin-top:14px;font-weight:900;font-size:22px}
+.wr-stamp{font-size:min(50px,12.5vw);white-space:nowrap}
+html[lang=fr] .wr-stamp{font-size:min(44px,10.5vw)}
+@media (max-height:720px){
+  #s-lobby{padding-top:10px;gap:4px}
+  #s-lobby .wr-doing{display:none}
+  #s-lobby .wr-scene{transform:scale(.52);margin:-52px 0 -52px}
+  .wr-sub{margin-top:8px;font-size:19px}
+  .wr-tag p{font-size:24px;line-height:1.3;padding:4px 12px}
+  .wr-status{font-size:16px;padding:7px 14px}
+  .ball{width:76px;height:76px}
+  .jit{padding:6px 12px 6px 8px}
+  .rx button{height:40px;font-size:22px}
+}
 .wr-scene{position:relative;width:230px;height:210px}
 .wr-clock{position:absolute;left:0;top:0;font-size:46px;animation:jiggle 1s ease-in-out infinite}
 .wr-me{position:absolute;left:50%;bottom:70px;margin-left:-45px;font-size:90px;line-height:1;filter:drop-shadow(3px 4px 0 rgba(17,17,17,.3))}
@@ -177,6 +194,14 @@ body.era-lobby .icon-btn{background:#111;color:#FFD84D;box-shadow:3px 3px 0 #E84
 .jit-n{font-weight:800;font-size:15px;color:#555}
 .jit-n b{font-family:'Bowlby One',var(--ft);font-size:30px;color:#E8402F;display:inline-block;min-width:1ch}
 .jit-msg{font-weight:800;font-size:15px;line-height:1.25;color:#111;min-height:2.5em}
+.rx{display:flex;justify-content:center;gap:6px;width:min(340px,92%)}
+.rx button{flex:1;min-width:0;height:46px;font-size:26px;line-height:1;background:#fff;border:3px solid #111;border-radius:14px;box-shadow:3px 3px 0 #111;padding:0;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.rx button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #111}
+.rx-lbl{font-weight:800;font-size:13px;opacity:.75;margin-top:8px;text-align:center}
+#s-result .rx{width:100%;margin-top:12px}
+#hostEnd .rx button{background:#fff2;border-color:#fff;box-shadow:3px 3px 0 #E8402F}
+.rx-pop{position:fixed;z-index:99;pointer-events:none;font-size:34px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
 .sq-pop{position:fixed;z-index:70;pointer-events:none;font-family:'Bowlby One',var(--ft);font-size:20px;color:#E8402F;text-shadow:2px 2px 0 #fff}
 #goStamp{position:fixed;left:50%;top:45%;z-index:75;font-family:'Bowlby One',Impact,sans-serif;font-size:120px;color:#E8402F;-webkit-text-stroke:4px #111;
   paint-order:stroke fill;text-shadow:8px 8px 0 #111;opacity:0;pointer-events:none}
@@ -352,7 +377,9 @@ body.era-past .tl{background:#fbf5e6;border-radius:3px}
 .bn-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
 .bn-chip{min-height:36px;padding:4px 11px;border-radius:99px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;gap:6px}
 .bn-chip.need{border-color:#FFE58A}
-.bn-chip.need::after{content:"needed";font-size:10px;font-weight:900;background:#E8402F;color:#fff;border-radius:99px;padding:1px 6px}
+.bn-chip.need::after{content:"needed";}
+html[lang=fr] .bn-chip.need::after{content:"manquant"}
+.bn-chip.need::after{font-size:10px;font-weight:900;background:#E8402F;color:#fff;border-radius:99px;padding:1px 6px}
 .bn-chip.sel{background:#FFE58A;color:#111;border-color:#FFE58A}
 .bn-chip.got{opacity:.45;text-decoration:line-through;background:transparent}
 .bn-chip.mysw::before{content:"";width:12px;height:12px;border:2.5px solid #E8402F;border-radius:50%;flex:none}
@@ -618,6 +645,7 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
 
   <!-- JOIN -->
   <section class="screen active" id="s-join">
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fr" lang="fr">FR</button></div>
     <div class="hero">
       <div class="sign" id="sign" aria-label="Get hired">
         <div class="get" id="logoGet"><span class="ch">G</span><span class="ch">E</span><span class="ch">T</span></div>
@@ -677,6 +705,7 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
       <button class="ball" id="ball" aria-label="Squeeze the stress ball"></button>
       <div class="jit-txt"><div class="jit-n"><b id="sqN">0</b> squeezes</div><div class="jit-msg" id="sqMsg">Nervous? Squeeze the stress ball!</div></div>
     </div>
+    <div class="rx" role="group" aria-label="Send a reaction to the big screen"><button type="button" data-e="😂" aria-label="React 😂">😂</button><button type="button" data-e="🔥" aria-label="React 🔥">🔥</button><button type="button" data-e="👏" aria-label="React 👏">👏</button><button type="button" data-e="😱" aria-label="React 😱">😱</button><button type="button" data-e="💪" aria-label="React 💪">💪</button><button type="button" data-e="❤️" aria-label="React ❤️">❤️</button></div>
   </section>
 
   <!-- SUSPENSE -->
@@ -713,6 +742,8 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
       <button class="bonus-btn" id="bonusBtn"><i data-icon="sparkle"></i> <span id="bonusTxt">Try bonus words</span></button>
     </div>
     <div id="rankLine"></div>
+    <div class="rx" role="group" aria-label="Send a reaction to the big screen"><button type="button" data-e="😂" aria-label="React 😂">😂</button><button type="button" data-e="🔥" aria-label="React 🔥">🔥</button><button type="button" data-e="👏" aria-label="React 👏">👏</button><button type="button" data-e="😱" aria-label="React 😱">😱</button><button type="button" data-e="💪" aria-label="React 💪">💪</button><button type="button" data-e="❤️" aria-label="React ❤️">❤️</button></div>
+    <div class="rx-lbl">React on the big screen!</div>
     <button class="cta" id="retry"><i data-icon="refresh"></i> Play again</button>
     <p class="res-note" id="resNote"></p>
   </section>
@@ -724,6 +755,7 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
   <div class="he-t" id="heT">THE RECRUITER<br>HAS DECIDED!</div>
   <div class="he-s" id="heS">Look at the big screen <span class="he-up">↑</span></div>
   <div class="he-me" id="heMe"></div>
+  <div class="rx" role="group" aria-label="Send a reaction to the big screen"><button type="button" data-e="😂" aria-label="React 😂">😂</button><button type="button" data-e="🔥" aria-label="React 🔥">🔥</button><button type="button" data-e="👏" aria-label="React 👏">👏</button><button type="button" data-e="😱" aria-label="React 😱">😱</button><button type="button" data-e="💪" aria-label="React 💪">💪</button><button type="button" data-e="❤️" aria-label="React ❤️">❤️</button></div>
   <div class="he-win" id="heWin"></div>
   <button class="cta he-btn" id="heBtn"></button>
 </div>
@@ -746,6 +778,7 @@ body.danger #edge{animation:edge .5s ease-in-out infinite alternate}
 
 <script src="/icons.js"></script>
 <script src="/crossword.js"></script>
+<script src="/i18n-fr.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/TextPlugin.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
@@ -893,6 +926,55 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const boom = o => { if (!RM && window.confetti) confetti(Object.assign({ disableForReducedMotion:true, zIndex:90 }, o)); };
 const resultFor = s => s >= 75 ? 'HIRED' : s >= 50 ? 'WAITLISTED' : 'REJECTED';
+
+/* ---------- language: English, or French (i18n-fr.js). Only the phones; the big screen stays in English. ----------
+   Questions and crossword clues are translated in place at boot; every other text is swapped as it appears on screen. */
+const LANG = (() => { const v = localStorage.getItem('gh_lang'); if (v === 'en' || v === 'fr') return v;
+  return /^fr\b/i.test(navigator.language || '') ? 'fr' : 'en'; })();
+const I18N = LANG === 'fr' && window.FR ? window.FR : null;
+function trText(t){
+  if (!I18N) return t;
+  if (Object.prototype.hasOwnProperty.call(I18N.dict, t)) return I18N.dict[t];
+  for (const [re, to] of I18N.rx) if (re.test(t)) return t.replace(re, to);
+  return t;
+}
+const I18N_CHECK = /[?&]i18n=check/.test(location.search), i18nMissing = (window.i18nMissing = new Set());
+function trNode(n){
+  const v = n.nodeValue, t = v.trim(); if (!t || !/[A-Za-z]{2}/.test(t)) return;
+  const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|text|tspan)$/i.test(p.nodeName) || p.closest('svg,[data-no-tr]')) return;
+  const f = trText(t);
+  if (f !== t) n.nodeValue = v.replace(t, f);
+  else if (I18N_CHECK && !Object.values(I18N.dict).includes(t)) { i18nMissing.add(t); console.warn('[i18n] missing:', t); }
+}
+function trAttrs(el){
+  for (const a of ['placeholder', 'aria-label', 'title']) { const v = el.getAttribute(a); if (v) { const f = trText(v.trim()); if (f !== v.trim()) el.setAttribute(a, f); } }
+}
+function trTree(root){
+  if (root.nodeType === 3) return trNode(root);
+  if (root.nodeType !== 1) return;
+  trAttrs(root); root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(trAttrs);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) trNode(n);
+}
+if (I18N) {
+  document.documentElement.lang = 'fr';
+  (function walk(o){   // the questions: text, explanations, answers, steps…
+    if (Array.isArray(o)) o.forEach((v, i) => typeof v === 'string' ? (o[i] = trText(v)) : walk(v));
+    else if (o && typeof o === 'object') for (const k of Object.keys(o)) {
+      if (typeof o[k] === 'string') { if (['name','intro','text','why','t','k','title'].includes(k)) o[k] = trText(o[k]); } else walk(o[k]);
+    }
+  })(ERAS);
+  Crossword.words.forEach(w => { w.clue = trText(w.clue); });
+  trTree(document.body);
+  new MutationObserver(ms => { for (const m of ms) {
+    if (m.type === 'characterData') trNode(m.target);
+    else if (m.type === 'attributes') trAttrs(m.target);
+    else m.addedNodes.forEach(trTree);
+  } }).observe(document.body, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['placeholder','aria-label','title'] });
+}
+document.querySelectorAll('.lang button').forEach(b => {
+  b.classList.toggle('on', b.dataset.lang === LANG);
+  b.onclick = () => { if (b.dataset.lang === LANG) return; localStorage.setItem('gh_lang', b.dataset.lang); location.reload(); };
+});
 gsap.registerPlugin(TextPlugin, Flip);
 const shakeScreen = () => { if (RM) return; const a = $('#app'); a.classList.remove('shakeit'); void a.offsetWidth; a.classList.add('shakeit'); };
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
@@ -1206,6 +1288,30 @@ async function sendSqueeze(){
   try { await api('/api/game', { action:'squeeze', id:playerId, n }); sqSent = n; } catch(e){}
   sqBusy = false;
 }
+
+/* emoji reactions: float up on the big screen. Taps are batched: one call every 3 s at most per phone. */
+const rxPending = new Map(); let rxTimer = 0, rxLast = 0;
+function rxFlush(){
+  rxTimer = 0;
+  const [e, n] = rxPending.entries().next().value || []; if (!e) return;
+  rxPending.delete(e); rxLast = Date.now();
+  api('/api/game', { action:'react', id:playerId, name:S.name, avatar:S.avatar, e, n:Math.min(5, n) }).catch(() => {});
+  if (rxPending.size) rxTimer = setTimeout(rxFlush, 3000);
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.rx button'); if (!b || !S.name) return;
+  const e = b.dataset.e; vibrate(15); Sound.play('tap');
+  rxPending.set(e, Math.min(5, (rxPending.get(e) || 0) + 1));
+  if (!rxTimer) rxTimer = setTimeout(rxFlush, Math.max(0, 3000 - (Date.now() - rxLast)));
+  if (RM) return;
+  const r = b.getBoundingClientRect(), p = document.createElement('span');
+  p.className = 'rx-pop'; p.textContent = e; p.style.left = (r.left + r.width / 2 - 17) + 'px'; p.style.top = (r.top - 10) + 'px';
+  document.body.appendChild(p);
+  gsap.timeline({ onComplete:() => p.remove() })
+    .fromTo(p, { scale:.4, y:0, opacity:1 }, { scale:1.4, y:-70, x:(Math.random() - .5) * 60, duration:.5, ease:'back.out(2)' })
+    .to(p, { y:-140, opacity:0, duration:.5, ease:'power1.in' });
+  gsap.fromTo(b, { scale:1.25 }, { scale:1, duration:.35, ease:'elastic.out(1,.4)' });
+});
 
 async function leaveWaitingRoom(){
   clearTimeout(wrPoll); wrGen++; clearInterval(wrDoingT); if (wrTl) wrTl.kill();
@@ -1562,7 +1668,7 @@ function renderBin(sc, box){
   const finish = () => {
     const right = cards.filter((c, i) => res[i] === c.keep).length, pts = right === cards.length ? 10 : right === cards.length - 1 ? 5 : 0;
     const miss = cards.find((c, i) => res[i] !== c.keep);
-    summary(); resolve(pts, miss ? `${/^"/.test(miss.t) ? miss.t : '"' + miss.t + '"'} → ${miss.keep ? 'keep' : 'bin'}. ${miss.why}` : sc.why, box.querySelector('.sum'));
+    summary(); resolve(pts, miss ? `${/^["«]/.test(miss.t) ? miss.t : '"' + miss.t + '"'} → ${miss.keep ? 'keep' : 'bin'}. ${miss.why}` : sc.why, box.querySelector('.sum'));
   };
   els.forEach(el => {   // swipe with a finger, or use the buttons
     let x0 = null, dx = 0;

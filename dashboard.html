@@ -278,6 +278,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .track-t{display:flex;white-space:nowrap;font-family:'Courier Prime';font-weight:700;font-size:26px;animation:crawl 60s linear infinite;padding-left:40px}
 .track-t span{padding-right:26px}.track-t b{color:#FFD84D;padding-right:26px}
 @keyframes crawl{to{transform:translateX(-50%)}}
+/* emoji reactions from the phones, floating up the right edge */
+#reacts{position:absolute;right:0;bottom:70px;width:260px;height:900px;z-index:30;pointer-events:none;overflow:hidden}
+.rfl{position:absolute;bottom:-90px;display:flex;flex-direction:column;align-items:center;gap:2px;will-change:transform}
+.rfl .re{font-size:64px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;filter:drop-shadow(3px 4px 0 rgba(17,17,17,.25))}
+.rfl .ra{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid #111;border-radius:99px;box-shadow:3px 3px 0 #111;padding:2px 12px 2px 2px;font-weight:900;font-size:18px;white-space:nowrap;max-width:240px}
+.rfl .ra span{width:34px;height:34px;display:block;flex:none}
+.rfl .ra span svg,.rfl .ra span img{width:100%;height:100%;display:block}
+.rfl .ra b{overflow:hidden;text-overflow:ellipsis}
+.rfl.small .re{font-size:44px}
 #toasts{position:absolute;left:0;right:0;top:170px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:20;pointer-events:none}
 .toast{font-family:'Bowlby One';font-size:44px;color:#fff;background:#12a150;border:5px solid #111;border-radius:99px;padding:12px 40px;box-shadow:8px 8px 0 #111;text-shadow:3px 3px 0 #111;white-space:nowrap}
 .toast.lead{background:#E8402F}
@@ -353,6 +362,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
   <div class="ticker"><div class="lbl">JOBS</div><div class="track-t" id="ticker"></div></div>
   <div id="toasts"></div>
+  <div id="reacts" aria-hidden="true"></div>
   <div id="mysReveal" role="dialog" aria-label="Mystery word"><div class="mr-t">THE MYSTERY WORD IS…</div><div class="mr-w" id="mrWord"></div>
     <div class="mr-s" id="mrSub"></div><div class="mr-h">Click anywhere to close</div></div>
 </div>
@@ -871,6 +881,32 @@ setInterval(() => {
   if (on) { const t = Math.max(0, Math.floor((Date.now() - s.startedAt) / 1000)); if (!$('#clockT')) $('#clock').innerHTML = `${Icons.svg('timer', 'live')} <span id="clockT"></span>`; $('#clockT').textContent = `${String(t / 60 | 0).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; }
 }, 500);
 
+/* ---------- emoji reactions from the phones ---------- */
+const seenReacts = new Set(); let reactsReady = false;
+function showReacts(list){
+  const fresh = list.filter(r => r && r.k && !seenReacts.has(r.k));
+  fresh.forEach(r => seenReacts.add(r.k));
+  if (seenReacts.size > 400) { const keep = new Set(list.map(r => r.k)); seenReacts.forEach(k => keep.has(k) || seenReacts.delete(k)); }
+  if (!reactsReady) { reactsReady = true; return; }   // first poll: don't replay old reactions after a reload
+  const box = $('#reacts'), small = view === 'podium';
+  fresh.forEach((r, i) => {
+    for (let j = 0; j < Math.min(3, r.n || 1); j++) {
+      if (box.children.length >= 14) return;   // keep the screen readable
+      const el = document.createElement('div'); el.className = 'rfl' + (small ? ' small' : '');
+      el.innerHTML = `<div class="re">${esc(r.e)}</div>` + (j === 0 ? `<div class="ra"><span>${Icons.avatar(r.a)}</span><b>${esc(r.nm)}</b></div>` : '');
+      el.style.left = (20 + Math.random() * 120) + 'px';
+      box.appendChild(el);
+      const delay = (i * 3 + j) * .25;
+      if (RM) { gsap.fromTo(el, { y:-300, opacity:0 }, { opacity:1, duration:.3, delay, yoyo:true, repeat:1, repeatDelay:1.5, onComplete:() => el.remove() }); continue; }
+      gsap.timeline({ delay, onComplete:() => el.remove() })
+        .fromTo(el, { y:0, scale:.3, opacity:0 }, { scale:1, opacity:1, duration:.35, ease:'back.out(2.5)' })
+        .to(el, { y:-(620 + Math.random() * 200), duration:3.5, ease:'sine.in' }, 0)
+        .to(el, { x:'+=' + (Math.random() > .5 ? 30 : -30), duration:.6, yoyo:true, repeat:5, ease:'sine.inOut' }, 0)
+        .to(el, { opacity:0, duration:.6 }, 2.9);
+    }
+  });
+}
+
 /* ---------- polling ---------- */
 let firstLoad = true, timer = 0;
 async function poll(once){
@@ -883,7 +919,7 @@ async function poll(once){
       $('#dbWarn').classList.toggle('on', data.storage === 'memory' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
       if (data.state.round !== round) { // new game: clear everything
         round = data.state.round; seatEls.forEach(e => e.remove()); seatEls.clear(); laneEls.forEach(e => e.remove()); laneEls.clear();
-        prev.clear(); leader = null; $('#feed').innerHTML = ''; podiumShown = false;
+        prev.clear(); leader = null; $('#feed').innerHTML = ''; podiumShown = false; $('#reacts').innerHTML = '';
       }
       const ph = data.state.phase;
       if ($('#phaseText').dataset.ph !== ph) { $('#phaseText').dataset.ph = ph; $('#phaseText').innerHTML = PHASE_TEXT[ph] || ''; } $('#phase').classList.toggle('on', ph === 'playing');
@@ -891,6 +927,7 @@ async function poll(once){
       if (view === 'lobby') renderLobby();
       if (view === 'race') renderRace();
       if (view === 'podium') renderPodium();
+      showReacts(data.reacts || []);
       data.players.forEach(p => prev.set(p.id, { score:p.score, step:p.step, done:p.done, words:p.words || [] }));
       firstLoad = false;
     }

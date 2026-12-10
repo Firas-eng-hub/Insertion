@@ -2,18 +2,19 @@
 //
 // GET  /api/game?lite=1&id=ID  → { state, count, here }  (phones in the waiting room; here=false once removed)
 // GET  /api/game?words=1 → { state, words }  (crossword ids the whole class has cracked; phones on the result screen)
-// GET  /api/game         → { state, players, counts, storage }  (dashboard; storage 'memory' = no database connected)
+// GET  /api/game         → { state, players, counts, storage, reacts }  (dashboard; storage 'memory' = no database connected)
 // POST /api/game  { action:'join', id, name, avatar }
 // POST /api/game  { action:'progress', id, name, avatar, score, step, timeMs, streak, best, last, word? }  (word = crossword id solved)
 // POST /api/game  { action:'squeeze', id, n }  waiting-room stress ball counter (just for fun, shown on the dashboard)
 // POST /api/game  { action:'word', id, word }   bonus word after the game: no points, fills the class crossword
+// POST /api/game  { action:'react', id, name, avatar, e, n }  emoji reaction (n taps, 1–5) floated on the big screen
 // POST /api/game  { action:'check'|'lobby'|'start'|'end'|'open', key }   (host only, key = RESET_KEY)
 // POST /api/game  { action:'kick', key, id }                               (host only: remove a player)
 //
 // Phases: open → lobby → playing → ended. Phones only start while the phase is 'playing' (the host pressed Start);
 // in every other phase they wait in the waiting room.
 import {
-  KEYS, redis, getState, setState, getPlayer, putPlayer, allPlayers, newPlayer, publicPlayer, counts,
+  KEYS, REACTS, AVATARS, redis, getState, setState, getPlayer, putPlayer, allPlayers, newPlayer, publicPlayer, counts,
   cleanName, validId, validScore, readBody, newRound, MAX_TIME, validWord, pipeline, parseState, usingMemory,
 } from './_store.js';
 
@@ -31,11 +32,14 @@ export default async function handler(req, res) {
         const [raw, count, here] = await pipeline(cmds);
         return res.status(200).json({ state: parseState(raw), count, ...(here === undefined ? {} : { here: here === 1 }) });
       }
-      const [state, players] = await Promise.all([getState(), allPlayers()]);
-      if (url.searchParams.has('words')) return res.status(200).json({ state, words: [...new Set(players.flatMap((p) => p.words || []))] });
+      const words = url.searchParams.has('words');
+      const [state, players, rawReacts] = await Promise.all([getState(), allPlayers(), words ? [] : redis('LRANGE', KEYS.reacts, 0, -1)]);
+      if (words) return res.status(200).json({ state, words: [...new Set(players.flatMap((p) => p.words || []))] });
+      const reacts = [];
+      for (const r of rawReacts || []) { try { reacts.push(JSON.parse(r)); } catch {} }
       return res.status(200).json({
         state, players: players.map(publicPlayer), counts: counts(players), total: players.length,
-        storage: usingMemory ? 'memory' : 'redis',
+        storage: usingMemory ? 'memory' : 'redis', reacts,
       });
     }
 
@@ -59,6 +63,7 @@ export default async function handler(req, res) {
         if (action === 'lobby' && state.phase === 'open') {
           for (const p of await allPlayers()) if (p.step > 0 || p.done) await redis('HDEL', KEYS.players, p.id);   // leftovers from free play
         } else await redis('DEL', KEYS.players);
+        await redis('DEL', KEYS.reacts);
         const next = { phase: action, round: newRound(), at: Date.now() };
         await setState(next);
         return res.status(200).json({ ok: true, state: next });
@@ -106,6 +111,16 @@ export default async function handler(req, res) {
       if (!player || player.step > 0 || n <= (player.squeeze || 0)) return res.status(200).json({ ok: true, ignored: true });
       player.squeeze = n;
       await putPlayer(player);
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'react') {
+      // Phones batch taps (one call every 3 s at most); only the last 30 are kept for the big screen.
+      const name = cleanName(body.name);
+      if (!REACTS.includes(body.e) || !name) return res.status(400).json({ error: 'Invalid reaction' });
+      const r = { k: newRound(), a: AVATARS.includes(body.avatar) ? body.avatar : 'a1', nm: name,
+        e: body.e, n: Math.min(5, Math.max(1, Number(body.n) | 0)), t: Date.now() };
+      await pipeline([['RPUSH', KEYS.reacts, JSON.stringify(r)], ['LTRIM', KEYS.reacts, -30, -1]]);
       return res.status(200).json({ ok: true });
     }
 

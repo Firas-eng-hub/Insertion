@@ -1,7 +1,9 @@
 // Shared storage for the API routes (files starting with "_" are not deployed as routes).
 // Upstash Redis over REST when the Vercel integration variables exist, otherwise in-memory (local dev only).
 
-export const KEYS = { state: 'gethired:state', players: 'gethired:players' };
+export const KEYS = { state: 'gethired:state', players: 'gethired:players', reacts: 'gethired:reacts' };
+// Emoji reactions the phones can send to the big screen.
+export const REACTS = ['😂', '🔥', '👏', '😱', '💪', '❤️'];
 export const AVATARS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
 const LEGACY_AVATARS = { '🧑': 'a1', '👩': 'a2', '👨': 'a3', '🧕': 'a4', '👱‍♀️': 'a5', '🧔': 'a6' };
 // Sum of the per-question timers (QCM/pack/bin/spot 20 s, order 25 s, word tiles 30 s): 215 s.
@@ -13,14 +15,19 @@ const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 // true when no Upstash database is connected: fine on your laptop, NOT on Vercel (each server instance would keep its own players).
 export const usingMemory = !URL_ || !TOKEN;
-const mem = (globalThis.__getHiredMem ||= { kv: new Map(), h: new Map() });
+const mem = (globalThis.__getHiredMem ||= { kv: new Map(), h: new Map(), l: new Map() });
 
 function memCmd([op, key, ...a]) {
   const hash = () => { if (!mem.h.has(key)) mem.h.set(key, new Map()); return mem.h.get(key); };
+  const list = () => { if (!mem.l.has(key)) mem.l.set(key, []); return mem.l.get(key); };
+  const range = (l, a0, b0) => { const n = l.length, a = a0 < 0 ? n + a0 : a0, b = b0 < 0 ? n + b0 : b0; return l.slice(Math.max(0, a), b + 1); };
   switch (op) {
     case 'GET': return mem.kv.get(key) ?? null;
     case 'SET': mem.kv.set(key, a[0]); return 'OK';
-    case 'DEL': return (mem.kv.delete(key) ? 1 : 0) + (mem.h.delete(key) ? 1 : 0);
+    case 'DEL': return (mem.kv.delete(key) ? 1 : 0) + (mem.h.delete(key) ? 1 : 0) + (mem.l.delete(key) ? 1 : 0);
+    case 'RPUSH': return list().push(...a);
+    case 'LTRIM': mem.l.set(key, range(list(), Number(a[0]), Number(a[1]))); return 'OK';
+    case 'LRANGE': return range(list(), Number(a[0]), Number(a[1]));
     case 'HGET': return hash().get(a[0]) ?? null;
     case 'HSET': hash().set(a[0], a[1]); return 1;
     case 'HSETNX': if (hash().has(a[0])) return 0; hash().set(a[0], a[1]); return 1;

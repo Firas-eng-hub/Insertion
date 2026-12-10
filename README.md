@@ -16,6 +16,7 @@ That makes 9 decisions with a 20-second timer each. At the end every student get
 
 ```
 index.html      game (HTML + CSS + vanilla JS; scenarios are the ERAS array at the top of the script)
+i18n-fr.js      French for the phones: English text → French (questions, answers, every screen)
 dashboard.html  host dashboard for the PC: waiting room + QR, live ranking race, podium
 api/game.js     game phases (open/lobby/playing/ended), joining, live progress after each answer
 api/score.js    final scores (first attempt per game only)
@@ -39,7 +40,7 @@ on the player id). Replays work, they just don't touch the board.
 - `POST /api/score` with `{ id, name, avatar, score, timeMs }` saves the first attempt
 - `POST /api/score?reset=KEY` clears everything and reopens the waiting room (KEY must equal `RESET_KEY`)
 - `GET /api/game` returns the phase and all players with live progress; `POST /api/game` takes
-  `join`, `progress` and the host actions `lobby`, `start`, `end`, `open` (with `key`)
+  `join`, `progress`, `squeeze`, `word`, `react` (emoji) and the host actions `lobby`, `start`, `end`, `open` (with `key`)
 
 Phones never start on their own: they wait in the waiting room until the host presses **Start** on the dashboard.
 A student who joins after Start goes straight into the game.
@@ -125,6 +126,10 @@ to the second (inside your file) where its big moment hits. Only use music you h
    While they wait, students can squeeze a **stress ball** on their phone (silly reactions at 5, 20, 40, 70,
    100… squeezes, the ball "resigns" at 300). Each seat shows its squeeze count, the most nervous student
    gets a sticker on the big screen and a "Most nervous" award on the podium.
+   They can also tap **emoji reactions** (😂🔥👏😱💪❤️): they float up the right edge of the big screen with the
+   student's avatar and name. The same buttons are on the result card and on the "look at the big screen" screen,
+   so the class can cheer the podium. Taps are bundled (one request every 3 s at most per phone) and the
+   big screen never shows more than 14 at once.
 4. Click **🚀 Start the job hunt**: every phone starts at the same moment and the dashboard switches
    to the live **career ladder**. Nobody can play before you press it: the server only accepts answers and
    scores for the game you started, and a phone still on an older game (or a reset board) is sent back to the
@@ -138,6 +143,19 @@ to the second (inside your file) where its big moment hits. Only use music you h
 6. Link back to the slides: **Past** = preparation and formality,
    **Present** = test your setup and keep going, **Future** = AI as a coach, not a replacement.
 
+## French on the phones
+
+Every phone has an **EN | FR** switch at the top right of the start screen (French is picked automatically
+when the phone's language is French). It translates the whole phone: questions, answers, explanations,
+feedback, waiting room, result card, bonus words. The big screen stays in English, so a mixed class works.
+
+- The **crossword answers stay in English** (HANDSHAKE, PORTFOLIO, EMPATHY…): the grid, the bonus words and
+  the mystery word CAREER are shared by the whole class. In French, the word-tile questions say "(en anglais)",
+  and the clues give the French word as a hint: a small vocabulary exercise.
+- All the French text is in `i18n-fr.js`, keyed by the English text. When you change an English question in
+  `index.html`, change its key in `i18n-fr.js` too (or the phone shows the English text). To list what is
+  missing, open the phone page with `?i18n=check` in French and play: each missing text is logged in the console.
+
 ## Running a class of 30
 
 Yes, 30 phones at once is fine. Each student is a separate field in one Redis hash, so nobody overwrites
@@ -148,7 +166,9 @@ anyone else, and the traffic is tiny (a few requests per second). Before class:
 - **Database use:** phones in the waiting room check in every 2–3 s, one Redis round-trip each (3 commands).
   During the game each phone also checks every 4–6 s whether the host revealed the podium.
   A session with 30 students (5 min waiting + the game + the podium) is roughly 15,000 Redis commands,
-  mostly from the waiting room: start the game soon after everyone has joined to keep it low. Check your
+  mostly from the waiting room: start the game soon after everyone has joined to keep it low. Emoji reactions add
+  2 commands per request (one request per 3 s at most per phone, only while someone is tapping) and the dashboard
+  reads the last 30 with its usual poll. Check your
   Upstash plan's monthly allowance if you run many classes.
 - **Big screen:** the waiting room shows every seat up to 28, switches to compact seats up to 40, then
   shows "+N more in the corridor". The race shows the top 5 lanes (leader always on top), with the live commentary underneath, and "+N more climbing" for the rest
